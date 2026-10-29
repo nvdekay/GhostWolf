@@ -25,6 +25,7 @@
     "vitest.config.ts",
     "vitest.integration.config.ts",
     "playwright.config.ts",
+    "tests/local-guard.ts",
     "eslint.config.js"
   ]
 }

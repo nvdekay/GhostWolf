@@ -1,4 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
+import { loadEnv } from 'vite'
+import { assertLocal } from './tests/local-guard.ts'
 
 /**
  * E2E nhiều thiết bị. Cần: Supabase local (`npm run db:start`), Edge Function (`npm run functions:serve`)
@@ -8,6 +10,12 @@ import { defineConfig, devices } from '@playwright/test'
  */
 const port = Number(process.env.E2E_PORT ?? 5173)
 const fresh = !!process.env.CI || !!process.env.E2E_FRESH
+
+// Dev server đọc VITE_* từ .env* như `vite` (mode development) — kiểm tra đúng giá trị nó sẽ dùng.
+const viteEnv = loadEnv('development', process.cwd(), 'VITE_')
+assertLocal('E2E_BASE_URL', process.env.E2E_BASE_URL)
+assertLocal('VITE_SUPABASE_URL', viteEnv.VITE_SUPABASE_URL)
+assertLocal('VITE_FUNCTIONS_URL', viteEnv.VITE_FUNCTIONS_URL)
 
 export default defineConfig({
   testDir: 'tests/e2e',

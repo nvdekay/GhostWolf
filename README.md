@@ -81,6 +81,8 @@ npm run build
 npm run test:bundle
 ```
 
+Integration và e2e chỉ chạy với Supabase/site local: nếu `SUPABASE_URL`, `FUNCTIONS_URL`, `VITE_SUPABASE_URL`, `VITE_FUNCTIONS_URL` hoặc `E2E_BASE_URL` trỏ ra ngoài `localhost`/`127.0.0.1`, test dừng ngay (`tests/local-guard.ts`) để không ghi dữ liệu giả vào DB thật. Cố ý chạy remote: thêm `ALLOW_REMOTE_TESTS=1`.
+
 Sau khi `db:start` và `functions:serve` đang chạy:
 
 ```bash

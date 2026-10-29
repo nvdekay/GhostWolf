@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { CommandRequest, CommandResponse } from '../../supabase/functions/_shared/commands.ts'
 import type { PlayerCommandRequest } from '../../supabase/functions/_shared/remote.ts'
+import { assertLocal } from '../local-guard.ts'
 
 /** Đọc URL/key của Supabase local (`supabase start`). */
 function localEnv(): { url: string; anon: string; service?: string } {
@@ -26,6 +27,8 @@ function localEnv(): { url: string; anon: string; service?: string } {
 }
 
 const env = localEnv()
+assertLocal('SUPABASE_URL', env.url)
+assertLocal('FUNCTIONS_URL', process.env.FUNCTIONS_URL)
 const playerSessions = new WeakMap<SupabaseClient, string>()
 
 export async function anonClient(): Promise<{ db: SupabaseClient; uid: string }> {
