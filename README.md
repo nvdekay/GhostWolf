@@ -192,9 +192,15 @@ npm run test:e2e
 
 ## Triển khai
 
-Production dùng Supabase Free cho backend và Vercel (Hobby) cho frontend tại `ghostwolf.khanhnvd.click` (CNAME ở DNS Tenten trỏ về Vercel). Cấu hình Supabase hosted nằm trong `[remotes.production]` của `supabase/config.toml`; header bảo mật và rewrite nằm trong `vercel.json`.
+| Thành phần | Nền tảng       | Ghi chú                                                                                                      |
+| ---------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Frontend   | Vercel (Hobby) | `ghostwolf.khanhnvd.click` (CNAME ở DNS Tenten trỏ về Vercel); header bảo mật và rewrite trong `vercel.json` |
+| Backend    | Supabase Free  | Cấu hình hosted trong `[remotes.production]` của `supabase/config.toml`                                      |
+| Quản trị   | `admin-hub`    | Console riêng, gọi các hàm `admin_*` bằng service-role key                                                   |
 
-Backend (khi đổi migration, Edge Function hoặc cấu hình auth):
+### Backend
+
+Chạy khi đổi migration, Edge Function hoặc cấu hình auth:
 
 ```bash
 supabase link --project-ref ztyefvgplgafhfukmkxh
@@ -205,19 +211,41 @@ supabase functions deploy voice-ice --use-api --no-verify-jwt
 supabase config push --project-ref ztyefvgplgafhfukmkxh   # chạy không --yes trước để xem diff
 ```
 
-Quản trị nền tảng (thống kê, danh sách phòng, đóng phòng, mời ra, tắt chat, xoá tin, dọn dữ liệu) nằm ở console riêng `admin-hub`. Console gọi các hàm `admin_*` trong `supabase/migrations/20261029020000_admin_console.sql` bằng service-role key. Các hàm này chỉ service role gọi được, ghi mọi thao tác vào `admin_actions` và không trả vai, kênh sói hay lựa chọn ban đêm.
+Production TURN dùng `CLOUDFLARE_TURN_KEY_ID` và `CLOUDFLARE_TURN_API_TOKEN` trong Supabase secrets.
 
-Frontend: project Vercel `ghostwolf` nối với repo GitHub, mỗi lần push lên `main` tự build và deploy. Biến `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY` (publishable key) khai trong Vercel, không nằm trong repo. Deploy tay: `npx vercel@latest deploy --prod`.
+> [!IMPORTANT]
+> Không đặt TURN key ở Vercel, biến `VITE_*`, log hoặc commit; browser chỉ nhận credential ngắn hạn
+> sau khi backend xác minh user đang sở hữu voice session.
 
-Production TURN dùng `CLOUDFLARE_TURN_KEY_ID` và `CLOUDFLARE_TURN_API_TOKEN` trong Supabase
-secrets. Không đặt TURN key ở Vercel, biến `VITE_*`, log hoặc commit; browser chỉ nhận credential
-ngắn hạn sau khi backend xác minh user đang sở hữu voice session.
+### Frontend
+
+Project Vercel `ghostwolf` nối với repo GitHub: mỗi lần push lên `main` tự build và deploy. Biến
+`VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY` (publishable key) khai trong Vercel, không nằm
+trong repo. Deploy tay:
+
+```bash
+npx vercel@latest deploy --prod
+```
+
+### Quản trị nền tảng
+
+Thống kê, danh sách phòng, đóng phòng, mời ra, tắt chat, xoá tin và dọn dữ liệu nằm ở console riêng
+`admin-hub`. Console gọi các hàm `admin_*` trong
+[`supabase/migrations/20261029020000_admin_console.sql`](supabase/migrations/20261029020000_admin_console.sql)
+bằng service-role key. Các hàm này chỉ service role gọi được, ghi mọi thao tác vào `admin_actions`
+và không trả vai, kênh sói hay lựa chọn ban đêm.
 
 ## Tài liệu
 
-- [Luật game](docs/ruleset.md)
-- [Hướng dẫn chơi từ xa](docs/remote-play.md)
-- [Kế hoạch/kiến trúc chế độ từ xa](docs/remote-play-plan.md)
-- [Checklist triển khai](docs/implementation-checklist.md)
-- [Bảo mật, monitoring, cleanup và rollback production](docs/production-hardening.md)
-- [Hướng dẫn đóng góp](AGENTS.md)
+| Tài liệu                                                    | Nội dung                                            |
+| ----------------------------------------------------------- | --------------------------------------------------- |
+| [Luật game](docs/ruleset.md)                                | Bộ luật v2 — đọc trước khi đổi hành vi game         |
+| [Hướng dẫn chơi từ xa](docs/remote-play.md)                 | Luồng chơi từ xa cho quản trò và người chơi         |
+| [Kế hoạch/kiến trúc chế độ từ xa](docs/remote-play-plan.md) | Thiết kế và kiến trúc chế độ từ xa                  |
+| [Checklist triển khai](docs/implementation-checklist.md)    | Tiến độ các hạng mục triển khai                     |
+| [Vận hành production](docs/production-hardening.md)         | Bảo mật, monitoring, cleanup và rollback production |
+| [Hướng dẫn đóng góp](AGENTS.md)                             | Cấu trúc repo, quy ước code, kiểm thử và commit     |
+
+<div align="center">
+<sub>Ghostwolf · Ma Sói cho mọi bàn chơi, dù ngồi cạnh nhau hay cách xa nghìn cây số.</sub>
+</div>
