@@ -1,38 +1,90 @@
+<div align="center">
+
+<img src="public/favicon.svg" alt="Ghostwolf" width="88" height="88" />
+
 # Ghostwolf
 
-Web hỗ trợ cả chơi Ma Sói cùng phòng và chơi từ xa hoàn toàn trong trình duyệt. Ở chế độ từ xa,
-mỗi người dùng thiết bị riêng để ready, xem vai, chat chữ/voice, hành động ban đêm và bỏ phiếu.
+**Ma Sói ngay trên trình duyệt — chơi cùng phòng hoặc từ xa, không cần cài đặt.**
 
-**Production:** [ghostwolf.khanhnvd.click](https://ghostwolf.khanhnvd.click)
+[![Production](https://img.shields.io/badge/play-ghostwolf.khanhnvd.click-7c3aed?style=flat-square)](https://ghostwolf.khanhnvd.click)
+![React](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%7C%20Realtime-3ecf8e?style=flat-square&logo=supabase&logoColor=white)
+![Vercel](https://img.shields.io/badge/deploy-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
+
+[Chơi ngay](https://ghostwolf.khanhnvd.click) · [Luật game](docs/ruleset.md) ·
+[Hướng dẫn chơi từ xa](docs/remote-play.md) · [Vận hành production](docs/production-hardening.md)
+
+</div>
+
+---
+
+## Mục lục
+
+- [Giới thiệu](#giới-thiệu)
+- [Tính năng](#tính-năng)
+- [Trạng thái phát hành](#trạng-thái-phát-hành)
+- [Kiến trúc](#kiến-trúc)
+- [Chạy local](#chạy-local)
+- [Kiểm thử](#kiểm-thử)
+- [Triển khai](#triển-khai)
+- [Tài liệu](#tài-liệu)
+
+## Giới thiệu
+
+Ghostwolf là web app hỗ trợ quản trò và người chơi Ma Sói ở hai chế độ:
+
+| Chế độ              | Dành cho                                           | Cách chơi                                                                                      |
+| ------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Chơi cùng phòng** | Nhóm ngồi cùng bàn hoặc cùng địa điểm              | Quản trò điều hành trên một máy; người chơi dùng điện thoại riêng hoặc chuyền máy để xem vai.  |
+| **Chơi từ xa**      | Nhóm ở nhiều nơi khác nhau, mỗi người một thiết bị | Mỗi người tự ready, xem vai, chat chữ/voice, hành động ban đêm và bỏ phiếu trong phòng online. |
+
+## Tính năng
+
+- 🎭 **Bộ vai chuẩn và tùy chỉnh** — Dân làng, Ma sói, Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Cupid,
+  Thằng ngốc, Sói trắng, Kẻ chán đời, Người thổi sáo, Trưởng làng; phòng 4–30 người.
+- 🌙 **Engine luật dùng chung** — thứ tự gọi đêm, hiệu ứng chờ, bỏ phiếu, hòa và điều kiện thắng
+  được kiểm tra trên server theo [luật v2](docs/ruleset.md).
+- 💬 **Chat chữ và voice** — voice WebRTC P2P, bật/tắt mic, kênh riêng của Bầy Sói đúng phase.
+- 🔒 **Giữ bí mật vai** — người chơi chỉ đọc vai của chính mình; trạng thái bí mật nằm riêng phía
+  server.
+- 🔁 **Chịu được mất mạng** — refresh hoặc reconnect dựng lại phase, prompt, lựa chọn và lịch sử
+  chat; deadline theo giờ server.
+- 🛟 **Khôi phục quản trò** — đổi hoặc mất thiết bị vẫn lấy lại quyền quản trò bằng mã khôi phục.
 
 ## Trạng thái phát hành
 
-Snapshot ngày 2026-11-07:
+> [!NOTE]
+> Snapshot ngày **2026-11-07**. MVP kỹ thuật đã hoàn thành.
 
-- `main` là nguồn phát hành duy nhất; mỗi lần push được Vercel tự build và deploy production.
-- Supabase production đã áp dụng đủ 15 migration trong repo; `game-command` v3 và
-  `player-command` v2 đang active.
-- Bộ kiểm thử phát hành gần nhất: 74 unit, 63 integration và 18 E2E đều pass; production health
-  và smoke test trực tiếp cũng pass.
-- Các route nặng được lazy-load thành 9 JavaScript chunk; entry production giảm từ khoảng 614 kB
-  xuống 465 kB và có budget tự động 500 kB.
-- MVP kỹ thuật đã hoàn thành. Phần còn lại là kiểm tra bàn phím trên iOS/Android thật và closed
-  beta 6–8, 12–16 người trên mạng hỗn hợp; đây không phải hạng mục code còn thiếu.
+| Hạng mục  | Trạng thái                                                                                                            |
+| --------- | --------------------------------------------------------------------------------------------------------------------- |
+| Phát hành | `main` là nguồn duy nhất; mỗi lần push, Vercel tự build và deploy production.                                         |
+| Backend   | Supabase production đã áp dụng đủ 15 migration; `game-command` v3, `player-command` v2 và `voice-ice` đang active.    |
+| Kiểm thử  | 74 unit, 63 integration và 18 E2E pass; production health và smoke test trực tiếp pass.                               |
+| Hiệu năng | Route nặng lazy-load thành 9 chunk; entry giảm từ ~614 kB xuống 465 kB, budget tự động 500 kB.                        |
+| Còn lại   | Kiểm tra bàn phím trên iOS/Android thật và closed beta 6–8, 12–16 người trên mạng hỗn hợp (không phải hạng mục code). |
 
-## Tổng quan
+## Kiến trúc
 
-- **Chơi cùng phòng:** mọi người ngồi cùng bàn hoặc cùng địa điểm; quản trò điều hành trên một
-  máy, người chơi dùng điện thoại riêng hoặc chuyền máy để xem vai.
-- **Chơi từ xa:** mỗi người có thể ở một nơi khác nhau và dùng thiết bị riêng để chat, hành động
-  ban đêm và bỏ phiếu trong phòng online. Chat hỗ trợ voice trực tiếp, bật/tắt mic và kênh riêng
-  của Bầy Sói đúng phase.
+```mermaid
+flowchart LR
+  UI["React SPA<br/>(Vite, static dist/)"] -- "lệnh có thẩm quyền" --> GC["Edge Function<br/>game-command / player-command"]
+  GC --> ENG["Game engine<br/>(TypeScript thuần)"]
+  GC -- "RPC commit_game<br/>transaction + revision + idempotency" --> DB[("Supabase Postgres<br/>RLS")]
+  DB -- "Realtime" --> UI
+  UI -- "ICE config" --> VI["Edge Function<br/>voice-ice"]
+  UI <-. "WebRTC audio P2P" .-> PEER["Trình duyệt<br/>người chơi khác"]
+```
 
-- React 19, TypeScript và Vite; frontend build thành static assets trong `dist/`.
-- Supabase cung cấp Postgres, đăng nhập ẩn danh, RLS, Realtime và Edge Function chạy Deno.
-- Game engine thuần TypeScript nằm tại `supabase/functions/_shared/engine` và là nguồn luật dùng chung.
-- Mọi lệnh có thẩm quyền đi qua `game-command` → engine → RPC `commit_game` có transaction, revision và idempotency.
-
-Người chơi chỉ đọc assignment của chính mình sau khi quản trò gửi vai. Trạng thái bí mật nằm trong `game_secrets`; `games.public_state` chỉ chứa dữ liệu công khai. Frontend chỉ sử dụng anon/publishable key, không chứa service-role key.
+- **Frontend:** React 19, TypeScript và Vite, build thành static assets trong `dist/`; chỉ dùng
+  anon/publishable key, không chứa service-role key.
+- **Backend:** Supabase cung cấp Postgres, đăng nhập ẩn danh, RLS, Realtime và Edge Function chạy Deno.
+- **Engine:** thuần TypeScript tại `supabase/functions/_shared/engine`, là nguồn luật dùng chung
+  (import qua alias `@engine`).
+- **Bí mật:** người chơi chỉ đọc assignment của chính mình sau khi quản trò gửi vai. Trạng thái bí
+  mật nằm trong `game_secrets`; `games.public_state` chỉ chứa dữ liệu công khai.
 
 | Thành phần              | Vị trí                                         |
 | ----------------------- | ---------------------------------------------- |
