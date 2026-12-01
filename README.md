@@ -96,7 +96,14 @@ flowchart LR
 
 ## Chạy local
 
-Yêu cầu Node.js 20.19+ (khuyến nghị 22+), npm, Docker, Supabase CLI và Deno 2.x.
+### Yêu cầu
+
+- Node.js 20.19+ (khuyến nghị 22+) và npm
+- Docker, [Supabase CLI](https://supabase.com/docs/guides/cli) và [Deno](https://deno.com) 2.x
+
+### Khởi động
+
+**1. Cài dependency và bật Supabase local**
 
 ```bash
 npm ci
@@ -105,24 +112,58 @@ cp .env.example .env.local
 supabase status
 ```
 
-Điền anon key từ `supabase status` vào `.env.local`, sau đó chạy hai terminal:
+**2. Cấu hình môi trường** — điền anon key từ `supabase status` vào `.env.local`:
+
+| Biến                     | Giá trị local                                                        |
+| ------------------------ | -------------------------------------------------------------------- |
+| `VITE_SUPABASE_URL`      | `http://127.0.0.1:54321`                                             |
+| `VITE_SUPABASE_ANON_KEY` | anon key từ `supabase status`                                        |
+| `VITE_FUNCTIONS_URL`     | `http://127.0.0.1:54329` (bỏ trống để dùng `/functions/v1` mặc định) |
+
+> [!WARNING]
+> Không bao giờ đặt service-role key trong `.env*` của frontend; key này chỉ dùng trong Edge Function.
+
+**3. Chạy hai terminal**
 
 ```bash
 npm run functions:serve   # game-command + player-command + voice-ice tại http://127.0.0.1:54329
 npm run dev               # frontend tại http://localhost:5173
 ```
 
-Mỗi trình duyệt hoặc cửa sổ ẩn danh là một người chơi khác. Để thử trên điện thoại cùng Wi-Fi, chạy `npm run dev -- --host` rồi mở `http://<IP-máy>:5173`; app tự ánh xạ backend local sang cùng hostname.
+### Mẹo
 
-Voice dùng WebRTC audio P2P: Supabase chỉ lưu presence/signaling ngắn hạn, không ghi âm. Client
-lấy ICE config từ `voice-ice`; TURN key dài hạn chỉ nằm trong Supabase secrets và function đổi
-nó thành credential 6 giờ cho đúng user/session. Thiếu secret thì function trả STUN fallback.
+- **Nhiều người chơi trên một máy:** mỗi trình duyệt hoặc cửa sổ ẩn danh là một người chơi khác.
+- **Thử trên điện thoại cùng Wi-Fi:** chạy `npm run dev -- --host` rồi mở `http://<IP-máy>:5173`;
+  app tự ánh xạ backend local sang cùng hostname.
+- **Voice:** dùng WebRTC audio P2P; Supabase chỉ lưu presence/signaling ngắn hạn, không ghi âm.
+  Client lấy ICE config từ `voice-ice`; TURN key dài hạn chỉ nằm trong Supabase secrets và function
+  đổi nó thành credential 6 giờ cho đúng user/session. Thiếu secret thì function trả STUN fallback.
+- **Khôi phục quản trò:** khi tạo phòng, quản trò nên mở “Mã khôi phục” và lưu riêng mã này. Nếu
+  đổi hoặc mất thiết bị, chọn “Khôi phục quản trò” ở trang chủ, nhập mã phòng cùng mã khôi phục;
+  mã cũ bị vô hiệu và thiết bị mới nhận một mã mới.
 
-Khi tạo phòng, quản trò nên mở “Mã khôi phục” và lưu riêng mã này. Nếu đổi hoặc mất thiết bị,
-chọn “Khôi phục quản trò” ở trang chủ, nhập mã phòng cùng mã khôi phục; mã cũ sẽ bị vô hiệu và
-thiết bị mới nhận một mã mới.
+### Các lệnh npm
+
+| Lệnh                        | Mô tả                                              |
+| --------------------------- | -------------------------------------------------- |
+| `npm run dev`               | Chạy Vite dev server tại `http://localhost:5173`   |
+| `npm run build`             | Type-check và build production vào `dist/`         |
+| `npm run preview`           | Xem thử bản build                                  |
+| `npm run typecheck`         | Kiểm tra kiểu TypeScript                           |
+| `npm run lint`              | Chạy ESLint                                        |
+| `npm run format`            | Định dạng code bằng Prettier                       |
+| `npm test`                  | Chạy unit test (Vitest)                            |
+| `npm run test:integration`  | Integration test: RLS, RPC, Realtime, vòng đời ván |
+| `npm run test:e2e`          | E2E Playwright nhiều thiết bị (tự khởi động Vite)  |
+| `npm run test:bundle`       | Kiểm tra budget bundle sau khi build               |
+| `npm run db:start`          | Khởi động Supabase local (không kèm edge-runtime)  |
+| `npm run db:reset`          | Reset database local và chạy lại migration         |
+| `npm run functions:serve`   | Chạy các Edge Function local tại cổng `54329`      |
+| `npm run health:production` | Kiểm tra sức khỏe production                       |
 
 ## Kiểm thử
+
+### Kiểm tra tĩnh, unit và build
 
 ```bash
 npm run typecheck
@@ -133,15 +174,21 @@ npm run build
 npm run test:bundle
 ```
 
-Integration và e2e chỉ chạy với Supabase/site local: nếu `SUPABASE_URL`, `FUNCTIONS_URL`, `VITE_SUPABASE_URL`, `VITE_FUNCTIONS_URL` hoặc `E2E_BASE_URL` trỏ ra ngoài `localhost`/`127.0.0.1`, test dừng ngay (`tests/local-guard.ts`) để không ghi dữ liệu giả vào DB thật. Cố ý chạy remote: thêm `ALLOW_REMOTE_TESTS=1`.
+### Integration và E2E
 
-Sau khi `db:start` và `functions:serve` đang chạy:
+Cần `npm run db:start` và `npm run functions:serve` đang chạy:
 
 ```bash
 npm run test:integration
 npm run test:e2e
 # Hoặc dùng trình duyệt đã cài: PW_CHANNEL=msedge npm run test:e2e
 ```
+
+> [!CAUTION]
+> Integration và E2E chỉ chạy với Supabase/site local. Nếu `SUPABASE_URL`, `FUNCTIONS_URL`,
+> `VITE_SUPABASE_URL`, `VITE_FUNCTIONS_URL` hoặc `E2E_BASE_URL` trỏ ra ngoài
+> `localhost`/`127.0.0.1`, test dừng ngay (`tests/local-guard.ts`) để không ghi dữ liệu giả vào DB
+> thật. Cố ý chạy remote: thêm `ALLOW_REMOTE_TESTS=1`.
 
 ## Triển khai
 
