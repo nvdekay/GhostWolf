@@ -224,6 +224,16 @@ async function gameCommand(
   const room = await loadRoom(db, game.room_id, userId)
   if (room.current_game_id !== game.id)
     throw new HttpError(409, 'OLD_GAME', 'Ván này đã được thay bằng ván mới.')
+  // Client gửi lại lệnh khi mất phản hồi: lệnh đã ghi thì trả kết quả cũ, không chạy lại trên
+  // trạng thái mới (engine sẽ báo "bước đã thay đổi" dù thao tác thật ra đã thành công).
+  const { data: done, error: doneError } = await db
+    .from('game_commands')
+    .select('revision')
+    .eq('game_id', game.id)
+    .eq('command_id', req.commandId)
+    .maybeSingle()
+  if (doneError) throw new HttpError(500, 'DB_ERROR', doneError.message)
+  if (done) return { gameId: game.id, revision: done.revision as number, duplicate: true }
   if (command.type === 'remote.timeout') {
     if (room.options.mode !== 'remote')
       throw new HttpError(409, 'LOCAL_ROOM', 'Phòng cùng chỗ không có lượt remote.')
