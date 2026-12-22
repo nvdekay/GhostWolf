@@ -134,7 +134,12 @@ export function Toast({
 /** Màn chuyển cảnh ngày/đêm. */
 export function Curtain({ title, sub, icon }: { title: string; sub: string; icon: IconName }) {
   return (
-    <div className="curtain" data-tone={icon === 'sun' ? 'day' : 'night'} aria-live="polite">
+    <div
+      className="curtain"
+      data-tone={icon === 'sun' ? 'day' : icon === 'skull' ? 'death' : 'night'}
+      aria-live="polite"
+    >
+      <div className="curtain__sky" aria-hidden="true" />
       <div className="curtain__inner">
         <div className="curtain__icon">
           <Icon name={icon} size={56} />

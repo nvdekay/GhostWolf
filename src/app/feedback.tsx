@@ -41,7 +41,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       curtain: (title, sub, icon) => {
         const key = ++seq.current
         dispatch({ type: 'curtain', title, sub, icon, key })
-        setTimeout(() => dispatch({ type: 'clearCurtain', key }), 1700)
+        setTimeout(() => dispatch({ type: 'clearCurtain', key }), 2200)
       },
     }),
     [],
