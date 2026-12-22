@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from './fixtures'
+import { createRemoteRoom, joinRoom } from './helpers'
 
 async function voicePage(
   browser: Browser,
@@ -47,17 +48,9 @@ test('voice lobby: join, bật/tắt mic, truyền audio và rời kênh', async
   const host = await voicePage(browser, 1280)
   const player = await voicePage(browser, 390)
 
-  await host.goto('/')
-  await host.getByRole('button', { name: 'Tạo ván mới' }).click()
-  await host.getByRole('button', { name: /Quản trò/ }).click()
-  await host.getByRole('radio', { name: /Chơi từ xa/ }).check()
-  await host.getByRole('button', { name: /Tạo phòng và lấy mã/ }).click()
-  const codeLabel = await host.getByRole('img', { name: /Mã phòng/ }).getAttribute('aria-label')
-  const code = codeLabel!.replace('Mã phòng', '').replace(/\s/g, '')
+  const code = await createRemoteRoom(host)
 
-  await player.goto(`/?join=${code}`)
-  await player.getByLabel('Tên của bạn').fill('An Voice')
-  await player.getByRole('button', { name: 'Vào phòng' }).click()
+  await joinRoom(player, code, 'An Voice')
 
   const hostVoice = host.getByRole('region', { name: 'Voice lobby' })
   const playerVoice = player.getByRole('region', { name: 'Voice lobby' })
@@ -96,17 +89,9 @@ test('voice reconnect sau khi người chơi reload không tạo session trùng'
   const host = await voicePage(browser, 1280)
   const player = await voicePage(browser, 390)
 
-  await host.goto('/')
-  await host.getByRole('button', { name: 'Tạo ván mới' }).click()
-  await host.getByRole('button', { name: /Quản trò/ }).click()
-  await host.getByRole('radio', { name: /Chơi từ xa/ }).check()
-  await host.getByRole('button', { name: /Tạo phòng và lấy mã/ }).click()
-  const codeLabel = await host.getByRole('img', { name: /Mã phòng/ }).getAttribute('aria-label')
-  const code = codeLabel!.replace('Mã phòng', '').replace(/\s/g, '')
+  const code = await createRemoteRoom(host)
 
-  await player.goto(`/?join=${code}`)
-  await player.getByLabel('Tên của bạn').fill('An Reconnect')
-  await player.getByRole('button', { name: 'Vào phòng' }).click()
+  await joinRoom(player, code, 'An Reconnect')
 
   const hostVoice = host.getByRole('region', { name: 'Voice lobby' })
   let playerVoice = player.getByRole('region', { name: 'Voice lobby' })
@@ -132,17 +117,9 @@ test('voice cho phép phát lại khi trình duyệt chặn autoplay', async ({ 
   const host = await voicePage(browser, 1280, true)
   const player = await voicePage(browser, 390)
 
-  await host.goto('/')
-  await host.getByRole('button', { name: 'Tạo ván mới' }).click()
-  await host.getByRole('button', { name: /Quản trò/ }).click()
-  await host.getByRole('radio', { name: /Chơi từ xa/ }).check()
-  await host.getByRole('button', { name: /Tạo phòng và lấy mã/ }).click()
-  const codeLabel = await host.getByRole('img', { name: /Mã phòng/ }).getAttribute('aria-label')
-  const code = codeLabel!.replace('Mã phòng', '').replace(/\s/g, '')
+  const code = await createRemoteRoom(host)
 
-  await player.goto(`/?join=${code}`)
-  await player.getByLabel('Tên của bạn').fill('An Autoplay')
-  await player.getByRole('button', { name: 'Vào phòng' }).click()
+  await joinRoom(player, code, 'An Autoplay')
 
   const hostVoice = host.getByRole('region', { name: 'Voice lobby' })
   const playerVoice = player.getByRole('region', { name: 'Voice lobby' })
