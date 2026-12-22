@@ -58,6 +58,9 @@ Trời sáng, thứ tự giải quyết: cắn của bầy sói → Sói trắng
 - Trưởng làng (còn sống, còn quyền bầu): chọn riêng người Trưởng làng bầu → cộng thêm 1. Người đó phải có ít nhất 1 phiếu tay (phiếu tay của Trưởng làng), nên không cộng hai lần.
 - Chỉ bầu người còn sống; khi bầu lại chỉ bầu trong nhóm hòa.
 - Hòa: sửa phiếu, bầu lại giữa những người hòa, không loại ai, hoặc quản trò/Trưởng làng quyết định loại (bắt buộc ghi lý do, ghi vào nhật ký công khai).
+- Có người bị loại hoặc hồi sinh giữa lúc bỏ phiếu: kết quả đang có bị hủy, phải đếm lại.
+- Hồi sinh (sửa nhầm) giấu lại vai đã lộ khi chết và chưa chốt thắng ngay; điều kiện thắng được xét
+  lại ở bước đi tới kế tiếp.
 
 ## Điều kiện thắng (theo thứ tự ưu tiên)
 
