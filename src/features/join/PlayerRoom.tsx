@@ -328,7 +328,7 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
     body = (
       <main className="join">
         {header(`${room.name} · ${me.name}`)}
-        <div className="join__phase">
+        <div className="join__phase" data-night={night}>
           <span className="gold-text">
             <Icon name={night ? 'moon' : 'sun'} size={28} />
           </span>

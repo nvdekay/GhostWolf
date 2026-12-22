@@ -187,6 +187,7 @@ export function RemotePlayerGame({
     (row) => row.member_id === me.id && row.phase_sequence === phase?.sequence,
   )
   const pub = game.public_state
+  const night = pub.phase === 'night'
   const news = pub.log.slice(-5).reverse()
   const myPublic = game.public_state.players.find((player) => player.id === me.id)
   const canPublicChat =
@@ -205,9 +206,9 @@ export function RemotePlayerGame({
           </button>
         </div>
       </div>
-      <div className="join__phase">
+      <div className="join__phase" data-night={night}>
         <span className="gold-text">
-          <Icon name={game.public_state.phase === 'night' ? 'moon' : 'sun'} size={28} />
+          <Icon name={night ? 'moon' : 'sun'} size={28} />
         </span>
         <h1 aria-live="polite">
           {!phase

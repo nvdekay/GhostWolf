@@ -220,6 +220,34 @@
   border-radius: var(--radius-xl);
 }
 
+/* Đêm: tấm thẻ giai đoạn thành khung trời sao. */
+.join__phase[data-night='true'] {
+  color: var(--ink-text);
+  border-color: var(--gold-line);
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff7dc, transparent),
+    radial-gradient(1px 1px at 27% 42%, #fff7dc, transparent),
+    radial-gradient(1.5px 1.5px at 41% 12%, #fff7dc, transparent),
+    radial-gradient(1px 1px at 58% 33%, #fff7dc, transparent),
+    radial-gradient(2px 2px at 73% 16%, #ffe9b8, transparent),
+    radial-gradient(1px 1px at 86% 47%, #fff7dc, transparent),
+    radial-gradient(1.5px 1.5px at 93% 22%, #fff7dc, transparent), linear-gradient(#14101f, #2a1d22);
+}
+
+.join__phase[data-night='true'] .muted {
+  color: #cdbf9f;
+}
+
+.join__phase[data-night='true'] .gold-text {
+  color: #e1ad66;
+  filter: drop-shadow(0 0 12px rgba(225, 173, 102, 0.7));
+}
+
+.join__phase[data-night='true'] .remote-game__deadline {
+  background: rgba(241, 230, 204, 0.14);
+  color: var(--ink-text);
+}
+
 .join__phase > h1 {
   font-size: 56px;
   line-height: 1;
