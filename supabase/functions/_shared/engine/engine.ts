@@ -139,6 +139,7 @@ function kill(s: GameState, id: string, cause: DeathCause) {
   p.death = { cause, day: s.day, phase: s.phase === 'night' ? 'night' : 'day' }
   if (s.options.revealOnDeath) p.revealed = true
   s.lastDeaths.push(id)
+  dropStaleVotes(s)
   log(s, `${p.name} bị loại ${KILL_TEXT[cause]}.`, true)
   if (PRIVATE_CAUSE[cause]) log(s, `${p.name} ${PRIVATE_CAUSE[cause]}.`, false)
 
@@ -159,6 +160,15 @@ function kill(s: GameState, id: string, cause: DeathCause) {
     const partner = s.players.find((x) => x.lover && x.id !== id && x.alive)
     if (partner) kill(s, partner.id, 'lover')
   }
+}
+
+/** Số người sống đổi giữa lúc bỏ phiếu thì kết quả cũ hết giá trị: phải đếm lại. */
+function dropStaleVotes(s: GameState) {
+  const d = s.dayState
+  if (!d) return
+  d.result = null
+  const only = d.voteOnly?.filter((id) => player(s, id).alive) ?? []
+  d.voteOnly = only.length > 1 ? only : null
 }
 
 function settle(s: GameState) {
