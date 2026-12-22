@@ -1,53 +1,29 @@
-import { expect, test, type Browser, type Page } from './fixtures'
-
-async function phone(browser: Browser): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
-  return context.newPage()
-}
+import { expect, test, type Page } from './fixtures'
+import { createRemoteRoom, dealAndSend, joinReadyAndLock, openDevice, revealRole } from './helpers'
 
 test('remote night: hai Sói reconnect, chat kín, gửi và khóa lựa chọn', async ({ browser }) => {
-  const host = await (
-    await browser.newContext({ viewport: { width: 1280, height: 860 } })
-  ).newPage()
-  const players = await Promise.all([
-    phone(browser),
-    phone(browser),
-    phone(browser),
-    phone(browser),
-  ])
+  const host = await openDevice(browser, 1280, 860)
+  const players = await Promise.all(Array.from({ length: 4 }, () => openDevice(browser)))
 
-  await host.goto('/')
-  await host.getByRole('button', { name: 'Tạo ván mới' }).click()
-  await host.getByRole('button', { name: /Quản trò/ }).click()
-  await host.getByRole('radio', { name: /Chơi từ xa/ }).check()
-  await host.getByRole('button', { name: /Tạo phòng và lấy mã/ }).click()
-  const codeLabel = await host.getByRole('img', { name: /Mã phòng/ }).getAttribute('aria-label')
-  const code = codeLabel!.replace('Mã phòng', '').replace(/\s/g, '')
+  const code = await createRemoteRoom(host)
 
-  for (const [index, page] of players.entries()) {
-    await page.goto(`/?join=${code}`)
-    await page.getByLabel('Tên của bạn').fill(`Người ${index + 1}`)
-    await page.getByRole('button', { name: 'Vào phòng' }).click()
-    await page.getByRole('button', { name: 'Sẵn sàng', exact: true }).click()
-  }
-  await expect(host.getByText('Đã sẵn sàng')).toHaveCount(4)
-  await host.getByRole('button', { name: /Chốt phòng · 4 người/ }).click()
+  await joinReadyAndLock(
+    host,
+    code,
+    players.map((page, i) => ({ page, name: `Người ${i + 1}` })),
+  )
 
   // Bộ 2 Sói + 2 Dân bảo đảm có hai client cùng dùng chat kín.
   await host.getByRole('button', { name: 'Thêm một Ma sói' }).click()
   await host.getByRole('button', { name: 'Bớt một Tiên tri' }).click()
   await expect(host.getByText('Khớp 4/4 người')).toBeVisible()
-  await host.getByRole('button', { name: /Tiếp tục: chia vai/ }).click()
-  await host.getByRole('button', { name: /Chia vai ngẫu nhiên/ }).click()
-  await host.getByRole('button', { name: /Gửi vai cho người chơi/ }).click()
+  await dealAndSend(host)
 
   const wolves: Page[] = []
   const villagers: Page[] = []
   for (const page of players) {
-    await page.getByRole('button', { name: /Chạm để lật thẻ/ }).click()
-    const role = await page.locator('.flip__name').textContent()
+    const role = await revealRole(page)
     ;(role === 'Ma sói' ? wolves : villagers).push(page)
-    await page.getByRole('button', { name: /Tôi đã nhớ vai/ }).click()
   }
   expect(wolves).toHaveLength(2)
   expect(villagers).toHaveLength(2)
