@@ -364,6 +364,7 @@ export function applyCommand(prev: GameState, cmd: Command, ctx: EngineContext):
       if (to === from) return s
       requireNoEffects(s)
       d.step = cmd.step
+      settle(s)
       return s
     }
 
@@ -433,6 +434,7 @@ export function applyCommand(prev: GameState, cmd: Command, ctx: EngineContext):
       d.result = null
       d.voteOnly = null
       log(s, 'Hôm nay không ai bị loại.', true)
+      settle(s)
       return s
     }
 
@@ -483,6 +485,9 @@ export function applyCommand(prev: GameState, cmd: Command, ctx: EngineContext):
         'DAY_UNRESOLVED',
         'Cần bỏ phiếu (hoặc chọn không loại ai) trước khi sang đêm.',
       )
+      // Hồi sinh không tự chốt thắng (quản trò có thể còn sửa tiếp) nên xét lại ở bước đi tới.
+      settle(s)
+      if (s.winner) return s
       beginNight(s, s.day + 1)
       log(s, 'Màn đêm buông xuống.', true)
       return s
