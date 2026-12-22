@@ -8,9 +8,10 @@ import {
   EngineError,
   MAX_PLAYERS,
   MAX_ROLE_KINDS,
+  type GameState,
 } from '@engine'
 import { parseGameCommand } from '../../supabase/functions/_shared/commands.ts'
-import { act, rng, run, startedGame } from './helpers'
+import { act, P, rng, run, startedGame } from './helpers'
 
 const expectError = (fn: () => unknown, code: string) => {
   try {
@@ -159,5 +160,31 @@ describe('RULE-03: số bản sao mỗi vai', () => {
     }
     expect(deckProblem({ wolf: 2, villager: 2 }, 4, [])).toBeNull()
     expect(deckProblem({ wolf: 1, villager: 1, 'custom:test': 2 }, 4, [custom])).toBeNull()
+  })
+})
+
+describe('bug do bot tìm ra', () => {
+  const vote = (g: GameState) =>
+    run(g, { type: 'day.goto', step: 'discuss' }, { type: 'day.goto', step: 'vote' })
+
+  it('loại thủ công khi đang có kết quả phiếu thì phải đếm lại, không bầu người đã chết', () => {
+    let g = act(startedGame(['wolf', 'idiot', 'villager', 'villager', 'villager']), 'wolf', {
+      targets: ['p4'],
+    })
+    g = vote(run(g, { type: 'night.end' }))
+    g = run(g, { type: 'vote.tally', votes: { p1: 1, p2: 1 }, chiefVote: null })
+    g = run(g, { type: 'vote.revote' }, { type: 'player.kill', playerId: 'p1' })
+    expect(g.dayState!.voteOnly).toBeNull()
+    expect(() => run(g, { type: 'vote.eliminate', target: 'p1' })).toThrow()
+  })
+
+  it('hồi sinh người bị loại nhầm thì vai được giấu lại', () => {
+    let g = startedGame(['wolf', 'seer', 'villager', 'villager', 'villager'], {
+      revealOnDeath: true,
+    })
+    g = act(act(g, 'wolf', { targets: ['p2'] }), 'seer', { targets: ['p0'] })
+    g = run(g, { type: 'night.end' })
+    expect(P(g, 2).revealed).toBe(true)
+    expect(P(run(g, { type: 'player.revive', playerId: 'p2' }), 2).revealed).toBe(false)
   })
 })
