@@ -344,8 +344,9 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
         )}
         <HoldToReveal role={role} />
         <p className="muted pretty join__rules">
-          Làm theo hiệu lệnh của quản trò. Ban đêm nhắm mắt, chỉ mở khi được gọi. Bỏ phiếu bằng tay
-          vào ban ngày.
+          {remote
+            ? 'Giữ màn hình này mở. Khi tới lượt bạn, hành động bí mật và phiếu bầu sẽ hiện ngay tại đây.'
+            : 'Làm theo hiệu lệnh của quản trò. Ban đêm nhắm mắt, chỉ mở khi được gọi. Bỏ phiếu bằng tay vào ban ngày.'}
         </p>
       </main>
     )
