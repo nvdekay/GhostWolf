@@ -206,7 +206,11 @@ export function RemotePlayerGame({
           <Icon name={game.public_state.phase === 'night' ? 'moon' : 'sun'} size={28} />
         </span>
         <h1 aria-live="polite">
-          {phase ? (PHASE_LABEL[phase.kind] ?? phase.kind) : 'Đang đồng bộ lượt…'}
+          {!phase
+            ? 'Đang đồng bộ lượt…'
+            : pub.dayStep === 'after' && phase.kind === 'vote_result'
+              ? 'Ngày đã khép lại'
+              : (PHASE_LABEL[phase.kind] ?? phase.kind)}
         </h1>
         <p className="muted">Ngày {game.public_state.day}</p>
         <Deadline value={phase?.deadline ?? null} />
@@ -214,6 +218,8 @@ export function RemotePlayerGame({
       <div className="join__alive" data-alive={myPublic?.alive ?? true}>
         <span className="dot" />
         {myPublic?.alive === false ? 'Bạn đã bị loại · chỉ được theo dõi' : 'Bạn đang còn sống'}
+        {myPublic?.chief && ' · Trưởng làng'}
+        {myPublic?.alive && !myPublic.canVote && ' · không còn quyền bỏ phiếu'}
       </div>
       {prompt ? (
         <PromptCard room={room} game={game} prompt={prompt} snap={snap} />
