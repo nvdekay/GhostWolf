@@ -29,4 +29,7 @@ Use Vitest `*.test.ts` files for unit and integration coverage and Playwright `*
 
 ## Commit & Pull Request Guidelines
 
-Follow the existing Conventional Commit pattern: `feat:`, `fix:`, `test:`, `docs:`, or scoped forms such as `feat(engine):`. Keep commits focused and messages imperative. Pull requests should explain user-visible behavior, identify schema or environment changes, link relevant issues, list verification commands, and include screenshots for UI changes.
+Follow the existing Conventional Commit pattern: `feat:`, `fix:`, `test:`, `docs:`, or scoped forms such as `feat(engine):`. Keep messages imperative. Pull requests should explain user-visible behavior, identify schema or environment changes, link relevant issues, list verification commands, and include screenshots for UI changes.
+
+- Split work into as many small commits as practical: one logical change each (one refactor, one removed item, one spec file, one document). Never bundle unrelated changes; each commit should still type-check.
+- Commit and push are separate steps. When asked to commit, only commit, in small pieces. Push only when the owner explicitly asks, sending all pending commits in one push, because pushing `main` deploys to production.
