@@ -233,3 +233,19 @@
   margin: 0.6rem 0 0;
   padding: 0;
 }
+
+.vote-bar {
+  animation: vote-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: var(--danger-line);
+  border-radius: 999px;
+  display: block;
+  height: 6px;
+  transform-origin: left;
+  width: var(--pct);
+}
+
+@keyframes vote-grow {
+  from {
+    transform: scaleX(0);
+  }
+}

@@ -4,6 +4,7 @@ import { Icon } from '@/components/Icon'
 import { SoundToggle } from '@/components/SoundToggle'
 import { HoldToReveal } from '@/features/join/HoldToReveal'
 import type { RoleView } from '@/features/roles/roles'
+import { cssVars } from '@/lib/css'
 import { play } from '@/lib/sound'
 import type { RoomSnapshot } from '@/realtime/roomStore'
 import { sendPlayerCommand } from '@/services/player'
@@ -270,6 +271,11 @@ export function RemotePlayerGame({
               <li key={memberId}>
                 {snap.members.find((member) => member.id === memberId)?.name ?? 'Người chơi'}:{' '}
                 {count} phiếu
+                <span
+                  className="vote-bar"
+                  aria-hidden="true"
+                  style={cssVars({ '--pct': `${(count / pub.voteResult!.max) * 100}%` })}
+                />
               </li>
             ))}
             <li>Phiếu trắng: {game.public_state.voteResult.abstain}</li>
