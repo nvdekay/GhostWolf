@@ -237,14 +237,12 @@ và không trả vai, kênh sói hay lựa chọn ban đêm.
 
 ## Tài liệu
 
-| Tài liệu                                                    | Nội dung                                            |
-| ----------------------------------------------------------- | --------------------------------------------------- |
-| [Luật game](docs/ruleset.md)                                | Bộ luật v2 — đọc trước khi đổi hành vi game         |
-| [Hướng dẫn chơi từ xa](docs/remote-play.md)                 | Luồng chơi từ xa cho quản trò và người chơi         |
-| [Kế hoạch/kiến trúc chế độ từ xa](docs/remote-play-plan.md) | Thiết kế và kiến trúc chế độ từ xa                  |
-| [Checklist triển khai](docs/implementation-checklist.md)    | Tiến độ các hạng mục triển khai                     |
-| [Vận hành production](docs/production-hardening.md)         | Bảo mật, monitoring, cleanup và rollback production |
-| [Hướng dẫn đóng góp](AGENTS.md)                             | Cấu trúc repo, quy ước code, kiểm thử và commit     |
+| Tài liệu                                            | Nội dung                                            |
+| --------------------------------------------------- | --------------------------------------------------- |
+| [Luật game](docs/ruleset.md)                        | Bộ luật v2 — đọc trước khi đổi hành vi game         |
+| [Hướng dẫn chơi từ xa](docs/remote-play.md)         | Luồng chơi từ xa, quyết định thiết kế, việc còn lại |
+| [Vận hành production](docs/production-hardening.md) | Bảo mật, monitoring, cleanup và rollback production |
+| [Hướng dẫn đóng góp](AGENTS.md)                     | Cấu trúc repo, quy ước code, kiểm thử và commit     |
 
 <div align="center">
 <sub>Ghostwolf · Ma Sói cho mọi bàn chơi, dù ngồi cạnh nhau hay cách xa nghìn cây số.</sub>
