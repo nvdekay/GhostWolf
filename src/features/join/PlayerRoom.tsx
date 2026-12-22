@@ -8,6 +8,7 @@ import { Dialog } from '@/components/overlay'
 import { SoundToggle } from '@/components/SoundToggle'
 import { Crescent, FlipCard, Paper } from '@/components/ui'
 import { prefersReducedMotion } from '@/lib/media'
+import { play } from '@/lib/sound'
 import { supabase } from '@/lib/supabase'
 import { useHideWhenAway } from '@/lib/useHideWhenAway'
 import { refreshRoom, useRoom } from '@/realtime/roomStore'
@@ -272,7 +273,13 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
           animate={!prefersReducedMotion()}
           backAction={
             !flipped && (
-              <button className="btn btn-ink join__flip" onClick={() => setFlipped(true)}>
+              <button
+                className="btn btn-ink join__flip"
+                onClick={() => {
+                  setFlipped(true)
+                  if (remote) play('flip')
+                }}
+              >
                 <Icon name="eye" />
                 Chạm để lật thẻ
               </button>
