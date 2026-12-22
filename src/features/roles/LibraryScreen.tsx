@@ -3,17 +3,10 @@ import { STATUSES } from '@engine'
 import { useNav } from '@/app/App'
 import { Icon } from '@/components/Icon'
 import { Sheet } from '@/components/overlay'
-import {
-  EmptyState,
-  FilterChips,
-  GmBadge,
-  Paper,
-  RoleMedal,
-  TeamBadge,
-  TopBar,
-} from '@/components/ui'
+import { FilterChips, Paper, RoleMedal, TopBar } from '@/components/ui'
 import { useIsDesktop } from '@/lib/media'
 import type { CustomRoleRow } from '@/services/types'
+import { NoRoleResults, RoleBadges, RoleSearch } from './RoleBrowser'
 import { CustomRoleSheet, RoleDetailSheet } from './RoleSheets'
 import { roleView, viewOf } from './roles'
 import { useCustomRoles } from './useCustomRoles'
@@ -39,33 +32,11 @@ export function LibraryScreen() {
         </button>
       </TopBar>
       <main className="library">
-        <div className="search">
-          <Icon name="search" />
-          <input
-            className="input"
-            type="search"
-            aria-label="Tìm vai"
-            value={browser.query}
-            onChange={(e) => browser.setQuery(e.target.value)}
-            placeholder="Tìm vai, ví dụ: tien tri"
-          />
-        </div>
+        <RoleSearch browser={browser} placeholder="Tìm vai, ví dụ: tien tri" />
         <FilterChips items={browser.filters} label="Lọc theo phe" />
         {custom.error && <p className="danger-text">{custom.error}</p>}
 
-        {browser.results.length === 0 && (
-          <EmptyState title={`Không tìm thấy vai “${browser.query}”`}>
-            <div className="empty__actions">
-              <button className="btn btn-secondary" onClick={browser.clearQuery}>
-                Xóa tìm kiếm
-              </button>
-              <button className="btn btn-ink" onClick={() => setSheet({ type: 'custom' })}>
-                <Icon name="plus" />
-                Tạo vai tùy chỉnh
-              </button>
-            </div>
-          </EmptyState>
-        )}
+        <NoRoleResults browser={browser} onCreate={() => setSheet({ type: 'custom' })} />
 
         <div className="tile-grid tile-grid--lib">
           {browser.results.map((r) => {
@@ -80,11 +51,7 @@ export function LibraryScreen() {
                 <RoleMedal team={v.team} icon={v.icon} size={60} iconSize={26} />
                 <span className="tile__text">
                   <span className="lib-tile__name">{v.name}</span>
-                  <span className="badges">
-                    <TeamBadge view={v} />
-                    {v.gm && <GmBadge />}
-                    {v.custom && <span className="custom-badge">Tùy chỉnh</span>}
-                  </span>
+                  <RoleBadges view={v} />
                   <span className="tile__short">{v.short}</span>
                   <span className="lib-tile__more">
                     <Icon name="eye" size={15} />
