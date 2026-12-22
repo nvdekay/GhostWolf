@@ -3,22 +3,13 @@ import { findRoleDef, maxRoleCount, PRESETS, suggestCounts, type Counts } from '
 import { useFeedback } from '@/app/feedback'
 import { Icon } from '@/components/Icon'
 import { Sheet } from '@/components/overlay'
-import {
-  EmptyState,
-  FilterChips,
-  GmBadge,
-  Paper,
-  RoleMedal,
-  Stepper,
-  Switch,
-  TeamBadge,
-  TopBar,
-} from '@/components/ui'
+import { FilterChips, Paper, RoleMedal, Stepper, Switch, TopBar } from '@/components/ui'
 import { cx } from '@/lib/css'
 import { useIsDesktop } from '@/lib/media'
 import { deletePreset, listPresets, savePreset } from '@/services/library'
 import type { CustomRoleRow, PresetRow } from '@/services/types'
 import { useHost, useStepper } from '@/features/host/context'
+import { NoRoleResults, RoleBadges, RoleSearch } from './RoleBrowser'
 import { CustomRoleSheet, RoleDetailSheet } from './RoleSheets'
 import { allRoles, deckSummary, decCount, incCount, roleView, viewOf } from './roles'
 import { useCustomRoles } from './useCustomRoles'
@@ -308,34 +299,17 @@ export function RolesScreen() {
           )}
 
           <div className="roles__filters">
-            <div className="search">
-              <Icon name="search" />
-              <input
-                className="input"
-                type="search"
-                aria-label="Tìm vai"
-                value={browser.query}
-                onChange={(e) => browser.setQuery(e.target.value)}
-                placeholder="Tìm vai, ví dụ: tiên tri"
-              />
-            </div>
+            <RoleSearch browser={browser} placeholder="Tìm vai, ví dụ: tiên tri" />
             <FilterChips items={browser.filters} label="Lọc theo phe" />
           </div>
 
-          {browser.results.length === 0 && (
-            <EmptyState icon="search" title={`Không tìm thấy vai “${browser.query}”`}>
-              <p>Thử từ khóa khác, đổi bộ lọc phe, hoặc tạo vai riêng cho nhóm.</p>
-              <div className="empty__actions">
-                <button className="btn btn-secondary" onClick={browser.clearQuery}>
-                  Xóa tìm kiếm
-                </button>
-                <button className="btn btn-ink" onClick={() => setSheet({ type: 'custom' })}>
-                  <Icon name="plus" />
-                  Tạo vai tùy chỉnh
-                </button>
-              </div>
-            </EmptyState>
-          )}
+          <NoRoleResults
+            browser={browser}
+            icon="search"
+            onCreate={() => setSheet({ type: 'custom' })}
+          >
+            <p>Thử từ khóa khác, đổi bộ lọc phe, hoặc tạo vai riêng cho nhóm.</p>
+          </NoRoleResults>
 
           <div className="tile-grid">
             {browser.results.map((r) => {
@@ -351,11 +325,7 @@ export function RolesScreen() {
                     <RoleMedal team={v.team} icon={v.icon} size={54} iconSize={26} />
                     <span className="tile__text">
                       <span className="tile__name">{v.name}</span>
-                      <span className="badges">
-                        <TeamBadge view={v} />
-                        {v.gm && <GmBadge />}
-                        {v.custom && <span className="custom-badge">Tùy chỉnh</span>}
-                      </span>
+                      <RoleBadges view={v} />
                       <span className="tile__short">{v.short}</span>
                     </span>
                   </button>
