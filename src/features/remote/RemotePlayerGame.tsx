@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useFeedback } from '@/app/feedback'
 import { Icon } from '@/components/Icon'
+import { HoldToReveal } from '@/features/join/HoldToReveal'
+import type { RoleView } from '@/features/roles/roles'
 import type { RoomSnapshot } from '@/realtime/roomStore'
 import { sendPlayerCommand } from '@/services/player'
 import type { GamePromptRow, GameRow, MemberRow, RoomRow } from '@/services/types'
@@ -168,12 +170,14 @@ export function RemotePlayerGame({
   room,
   game,
   me,
+  role,
   snap,
   onLeave,
 }: {
   room: RoomRow
   game: GameRow
   me: MemberRow
+  role: RoleView
   snap: RoomSnapshot & { refresh: () => Promise<void> }
   onLeave: () => void
 }) {
@@ -181,6 +185,8 @@ export function RemotePlayerGame({
   const prompt = snap.prompts.find(
     (row) => row.member_id === me.id && row.phase_sequence === phase?.sequence,
   )
+  const pub = game.public_state
+  const news = pub.log.slice(-5).reverse()
   const myPublic = game.public_state.players.find((player) => player.id === me.id)
   const canPublicChat =
     game.status === 'ended' || (phase?.kind === 'day_discussion' && (myPublic?.alive ?? false))
@@ -249,6 +255,19 @@ export function RemotePlayerGame({
           </ul>
         </section>
       )}
+      {news.length > 0 && (
+        <section className="remote-notebook" aria-label="Tin trong làng">
+          <h2>Tin trong làng</h2>
+          <ul>
+            {news.map((entry, i) => (
+              <li key={pub.log.length - i}>
+                <span className="muted">{entry.tag}:</span> {entry.text}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <HoldToReveal role={role} />
       {snap.knowledge.length > 0 && (
         <section className="remote-notebook">
           <h2>Sổ riêng</h2>

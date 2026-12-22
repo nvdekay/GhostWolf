@@ -292,6 +292,7 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
         room={room}
         game={game}
         me={me}
+        role={role}
         snap={snap}
         onLeave={() => setConfirmLeave(true)}
       />
