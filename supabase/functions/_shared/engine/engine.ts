@@ -510,6 +510,9 @@ export function applyCommand(prev: GameState, cmd: Command, ctx: EngineContext):
       assert(!p.alive, 'ALIVE', 'Người này còn sống.')
       p.alive = true
       p.death = null
+      // Vai lộ ra vì bị loại nhầm thì giấu lại; Thằng ngốc đã lật thẻ vẫn công khai.
+      p.revealed = !!p.triggered.idiot
+      dropStaleVotes(s)
       s.lastDeaths = s.lastDeaths.filter((id) => id !== p.id)
       s.effects = s.effects.filter((e) => e.playerId !== p.id)
       if (s.tannerVoted === p.id) s.tannerVoted = null
