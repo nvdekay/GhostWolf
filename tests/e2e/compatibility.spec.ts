@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import { createRemoteRoom, joinRoom } from './helpers'
 
 test('mobile remote lobby: join, chat và voice receive-only', async ({ page, browser }) => {
   const viewport = page.viewportSize()
@@ -8,12 +9,7 @@ test('mobile remote lobby: join, chat và voice receive-only', async ({ page, br
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
     .toBe(true)
 
-  await page.getByRole('button', { name: 'Tạo ván mới' }).click()
-  await page.getByRole('button', { name: /Quản trò/ }).click()
-  await page.getByRole('radio', { name: /Chơi từ xa/ }).check()
-  await page.getByRole('button', { name: /Tạo phòng và lấy mã/ }).click()
-  const codeLabel = await page.getByRole('img', { name: /Mã phòng/ }).getAttribute('aria-label')
-  const code = codeLabel!.replace('Mã phòng', '').replace(/\s/g, '')
+  const code = await createRemoteRoom(page)
 
   const playerContext = await browser.newContext({
     viewport: viewport ?? { width: 390, height: 844 },
@@ -22,9 +18,7 @@ test('mobile remote lobby: join, chat và voice receive-only', async ({ page, br
     userAgent: await page.evaluate(() => navigator.userAgent),
   })
   const player = await playerContext.newPage()
-  await player.goto(`/?join=${code}`)
-  await player.getByLabel('Tên của bạn').fill('Người chơi mobile')
-  await player.getByRole('button', { name: 'Vào phòng' }).click()
+  await joinRoom(player, code, 'Người chơi mobile')
   await expect(player.getByRole('heading', { name: 'Đã vào phòng' })).toBeVisible()
   await expect(page.getByText('Người chơi mobile')).toBeVisible()
 
