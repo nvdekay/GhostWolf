@@ -1,54 +1,35 @@
-import { expect, test, type Browser, type Page } from './fixtures'
-import { curtainGone } from './helpers'
+import { expect, test, type Page } from './fixtures'
+import {
+  createRemoteRoom,
+  curtainGone,
+  dealAndSend,
+  joinReadyAndLock,
+  openDevice,
+  revealRole,
+} from './helpers'
 
 interface PlayerClient {
   page: Page
   name: string
-  role?: string
-}
-
-async function makePlayer(browser: Browser, name: string): Promise<PlayerClient> {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
-  return { page: await context.newPage(), name }
+  role?: string | null
 }
 
 test('remote full flow: role → night → discussion → private vote → result', async ({ browser }) => {
-  const host = await (
-    await browser.newContext({ viewport: { width: 1280, height: 860 } })
-  ).newPage()
-  const players = await Promise.all(
-    ['An', 'Bình', 'Chi', 'Dũng'].map((name) => makePlayer(browser, name)),
+  const host = await openDevice(browser, 1280, 860)
+  const players: PlayerClient[] = await Promise.all(
+    ['An', 'Bình', 'Chi', 'Dũng'].map(async (name) => ({ page: await openDevice(browser), name })),
   )
 
-  await host.goto('/')
-  await host.getByRole('button', { name: 'Tạo ván mới' }).click()
-  await host.getByRole('button', { name: /Quản trò/ }).click()
-  await host.getByRole('radio', { name: /Chơi từ xa/ }).check()
-  await host.getByRole('button', { name: /Tạo phòng và lấy mã/ }).click()
-  const codeLabel = await host.getByRole('img', { name: /Mã phòng/ }).getAttribute('aria-label')
-  const code = codeLabel!.replace('Mã phòng', '').replace(/\s/g, '')
+  const code = await createRemoteRoom(host)
 
-  for (const player of players) {
-    await player.page.goto(`/?join=${code}`)
-    await player.page.getByLabel('Tên của bạn').fill(player.name)
-    await player.page.getByRole('button', { name: 'Vào phòng' }).click()
-    await player.page.getByRole('button', { name: 'Sẵn sàng', exact: true }).click()
-  }
-  await expect(host.getByText('Đã sẵn sàng')).toHaveCount(4)
-  await host.getByRole('button', { name: /Chốt phòng · 4 người/ }).click()
+  await joinReadyAndLock(host, code, players)
 
   // Bộ một Sói + ba Dân tạo một đêm và một vòng vote quyết định được toàn ván.
   await host.getByRole('button', { name: 'Bớt một Tiên tri' }).click()
   await host.getByRole('button', { name: 'Thêm một Dân làng' }).click()
-  await host.getByRole('button', { name: /Tiếp tục: chia vai/ }).click()
-  await host.getByRole('button', { name: /Chia vai ngẫu nhiên/ }).click()
-  await host.getByRole('button', { name: /Gửi vai cho người chơi/ }).click()
+  await dealAndSend(host)
 
-  for (const player of players) {
-    await player.page.getByRole('button', { name: /Chạm để lật thẻ/ }).click()
-    player.role = (await player.page.locator('.flip__name').textContent()) ?? undefined
-    await player.page.getByRole('button', { name: /Tôi đã nhớ vai/ }).click()
-  }
+  for (const player of players) player.role = await revealRole(player.page)
   const wolf = players.find((player) => player.role === 'Ma sói')!
   const villagers = players.filter((player) => player.role === 'Dân làng')
   expect(villagers).toHaveLength(3)
