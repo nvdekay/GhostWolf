@@ -1,52 +1,29 @@
-import { expect, test, type Browser, type Page } from './fixtures'
-
-async function phone(browser: Browser): Promise<Page> {
-  return (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage()
-}
+import { expect, test, type Page } from './fixtures'
+import { createRemoteRoom, dealAndSend, joinReadyAndLock, openDevice, revealRole } from './helpers'
 
 test('Tiên tri reconnect sau khi soi và phải xác nhận đã xem', async ({ browser }) => {
-  const host = await (
-    await browser.newContext({ viewport: { width: 1280, height: 860 } })
-  ).newPage()
-  const players = await Promise.all([
-    phone(browser),
-    phone(browser),
-    phone(browser),
-    phone(browser),
-  ])
+  const host = await openDevice(browser, 1280, 860)
+  const players = await Promise.all(Array.from({ length: 4 }, () => openDevice(browser)))
 
-  await host.goto('/')
-  await host.getByRole('button', { name: 'Tạo ván mới' }).click()
-  await host.getByRole('button', { name: /Quản trò/ }).click()
-  await host.getByRole('radio', { name: /Chơi từ xa/ }).check()
-  await host.getByRole('button', { name: /Tạo phòng và lấy mã/ }).click()
-  const label = await host.getByRole('img', { name: /Mã phòng/ }).getAttribute('aria-label')
-  const code = label!.replace('Mã phòng', '').replace(/\s/g, '')
+  const code = await createRemoteRoom(host)
 
-  for (const [index, page] of players.entries()) {
-    await page.goto(`/?join=${code}`)
-    await page.getByLabel('Tên của bạn').fill(`S${index + 1}`)
-    await page.getByRole('button', { name: 'Vào phòng' }).click()
-    await page.getByRole('button', { name: 'Sẵn sàng', exact: true }).click()
-  }
-  await expect(host.getByText('Đã sẵn sàng')).toHaveCount(4)
-  await host.getByRole('button', { name: /Chốt phòng · 4 người/ }).click()
-  await host.getByRole('button', { name: /Tiếp tục: chia vai/ }).click()
-  await host.getByRole('button', { name: /Chia vai ngẫu nhiên/ }).click()
-  await host.getByRole('button', { name: /Gửi vai cho người chơi/ }).click()
+  await joinReadyAndLock(
+    host,
+    code,
+    players.map((page, i) => ({ page, name: `S${i + 1}` })),
+  )
+  await dealAndSend(host)
 
   let wolf: Page | undefined
   let seer: Page | undefined
   let wolfName = ''
   for (const [index, page] of players.entries()) {
-    await page.getByRole('button', { name: /Chạm để lật thẻ/ }).click()
-    const role = await page.locator('.flip__name').textContent()
+    const role = await revealRole(page)
     if (role === 'Ma sói') {
       wolf = page
       wolfName = `S${index + 1}`
     }
     if (role === 'Tiên tri') seer = page
-    await page.getByRole('button', { name: /Tôi đã nhớ vai/ }).click()
   }
   expect(wolf).toBeTruthy()
   expect(seer).toBeTruthy()
