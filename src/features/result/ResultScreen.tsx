@@ -3,6 +3,7 @@ import type { PublicState, WinnerTeam } from '@engine'
 import { useNav } from '@/app/App'
 import { useFeedback } from '@/app/feedback'
 import { Icon, type IconName } from '@/components/Icon'
+import { cssVars } from '@/lib/css'
 import { Ornament, Paper, RoleMedal } from '@/components/ui'
 import { refreshRoom } from '@/realtime/roomStore'
 import { sendRoomCommand } from '@/services/game'
@@ -41,6 +42,16 @@ export function ResultView({
   const winners = new Set(r.winners)
   return (
     <Paper label="Kết quả ván" as="main" className="result">
+      {(!highlight || winners.has(highlight)) && winners.size > 0 && (
+        <div className="embers" aria-hidden="true">
+          {Array.from({ length: 24 }, (_, i) => (
+            <span
+              key={i}
+              style={cssVars({ '--x': `${(i * 41) % 100}%`, '--delay': `${(i * 7) % 24}` })}
+            />
+          ))}
+        </div>
+      )}
       <div className="result__hero">
         <span className="result__medal">
           <Icon name={TEAM_ICON[r.team]} size={48} />
