@@ -46,6 +46,25 @@ Voice dùng WebRTC P2P và không ghi âm. Database chỉ giữ session/signalin
 đa 16 người voice đồng thời. Mic luôn bắt đầu ở trạng thái tắt và trình duyệt chỉ xin quyền khi
 người dùng chủ động bật mic.
 
+## Chơi thử với bot (chỉ local)
+
+Cần `npm run db:start` và `npm run functions:serve`.
+
+```bash
+npm run bots              # 5 bot tự chơi trọn một ván, in diễn biến ra terminal
+npm run bots -- ABC234    # 5 bot vào phòng từ xa bạn đang mở ở localhost và chơi cùng bạn
+npm run bots -- ABC234 8  # đổi số bot
+```
+
+Khi vào phòng của bạn, bot tự sẵn sàng, xem vai, hành động ban đêm và bỏ phiếu; bạn làm quản trò.
+Bot dừng khi phòng đóng hoặc bấm Ctrl+C.
+
+## Âm thanh và chuyển cảnh
+
+Hiệu ứng chỉ suy ra từ dữ liệu công khai (`src/app/moments.ts`), nên không lộ vai hay lượt bí mật.
+Đến lượt hành động ban đêm máy **không** kêu hoặc rung: người ngồi cạnh hay mic đang mở có thể nghe
+thấy. Chơi cùng phòng thì chỉ máy quản trò phát tiếng.
+
 ## Quyết định thiết kế
 
 | Quyết định                  | Giá trị hiện tại                                     |
