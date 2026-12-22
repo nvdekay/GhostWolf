@@ -8,83 +8,17 @@ import { Crescent, FlipCard } from '@/components/ui'
 import { Paper } from '@/components/ui'
 import { prefersReducedMotion } from '@/lib/media'
 import { supabase } from '@/lib/supabase'
+import { useHideWhenAway } from '@/lib/useHideWhenAway'
 import { refreshRoom, useRoom } from '@/realtime/roomStore'
 import { ackRole, leaveRoom } from '@/services/rooms'
 import { RoomMessage } from '@/features/host/HostRoom'
 import { ResultView } from '@/features/result/ResultScreen'
-import { roleView, type RoleView } from '@/features/roles/roles'
+import { roleView } from '@/features/roles/roles'
 import { RemoteChat } from '@/features/remote/RemoteChat'
 import { RemotePlayerGame } from '@/features/remote/RemotePlayerGame'
 import { claimPlayerSession, playerSessionId, sendPlayerCommand } from '@/services/player'
+import { HoldToReveal } from './HoldToReveal'
 import './join.css'
-
-/** Gọi `hide` khi người dùng rời màn hình: mất focus cửa sổ, chuyển tab/ẩn app, rời trang. */
-function useHideWhenAway(active: boolean, hide: () => void) {
-  useEffect(() => {
-    if (!active) return
-    const onVis = () => document.visibilityState !== 'visible' && hide()
-    window.addEventListener('blur', hide)
-    window.addEventListener('pagehide', hide)
-    document.addEventListener('visibilitychange', onVis)
-    return () => {
-      window.removeEventListener('blur', hide)
-      window.removeEventListener('pagehide', hide)
-      document.removeEventListener('visibilitychange', onVis)
-    }
-  }, [active, hide])
-}
-
-/** Nhấn giữ để xem vai: thả tay, hủy, rời cửa sổ hoặc chuyển tab là ẩn ngay. Bàn phím: giữ Space/Enter. */
-function HoldToReveal({ role }: { role: RoleView }) {
-  const [hold, setHold] = useState(false)
-  useHideWhenAway(
-    hold,
-    useCallback(() => setHold(false), []),
-  )
-  const on = () => setHold(true)
-  const off = () => setHold(false)
-  return (
-    <button
-      className="hold"
-      onPointerDown={on}
-      onPointerUp={off}
-      onPointerLeave={off}
-      onPointerCancel={off}
-      onContextMenu={(e) => e.preventDefault()}
-      onKeyDown={(e) => {
-        if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
-          e.preventDefault()
-          on()
-        }
-      }}
-      onKeyUp={(e) => (e.key === ' ' || e.key === 'Enter') && off()}
-      onBlur={off}
-      aria-label="Nhấn giữ để xem vai, thả ra để ẩn"
-    >
-      {hold ? (
-        <span className="hold__content" data-team={role.team} aria-live="polite">
-          <span className="team-ink">
-            <Icon name={role.icon} size={44} />
-          </span>
-          <span className="hold__text">
-            <span className="hold__role">{role.name}</span>
-            <span className="team-ink">{role.teamLabel}</span>
-          </span>
-        </span>
-      ) : (
-        <span className="hold__content">
-          <span className="gold-text">
-            <Icon name="lock" />
-          </span>
-          <span className="hold__text">
-            <span className="hold__title">Nhấn giữ để xem vai</span>
-            <span className="muted hold__sub">Thả tay là vai ẩn ngay</span>
-          </span>
-        </span>
-      )}
-    </button>
-  )
-}
 
 export function PlayerRoom({ roomId }: { roomId: string }) {
   const nav = useNav()
