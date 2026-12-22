@@ -4,6 +4,7 @@ import { Icon } from '@/components/Icon'
 import { SoundToggle } from '@/components/SoundToggle'
 import { HoldToReveal } from '@/features/join/HoldToReveal'
 import type { RoleView } from '@/features/roles/roles'
+import { play } from '@/lib/sound'
 import type { RoomSnapshot } from '@/realtime/roomStore'
 import { sendPlayerCommand } from '@/services/player'
 import type { GamePromptRow, GameRow, MemberRow, RoomRow } from '@/services/types'
@@ -22,15 +23,19 @@ const PHASE_LABEL: Record<string, string> = {
   game_result: 'Kết quả ván',
 }
 
-function Deadline({ value }: { value: string | null }) {
+/** `tick`: kêu 10 giây cuối — chỉ cho đồng hồ công khai, không cho lượt bí mật. */
+function Deadline({ value, tick = false }: { value: string | null; tick?: boolean }) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (!value) return
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [value])
+  const left = value ? Math.max(0, Math.ceil((new Date(value).getTime() - now) / 1000)) : 0
+  useEffect(() => {
+    if (tick && left > 0 && left <= 10) play('tick')
+  }, [tick, left])
   if (!value) return null
-  const left = Math.max(0, Math.ceil((new Date(value).getTime() - now) / 1000))
   return (
     <span className="remote-game__deadline tabular" aria-label={`${left} giây còn lại`}>
       {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
@@ -217,8 +222,13 @@ export function RemotePlayerGame({
               ? 'Ngày đã khép lại'
               : (PHASE_LABEL[phase.kind] ?? phase.kind)}
         </h1>
-        <p className="muted">Ngày {game.public_state.day}</p>
-        <Deadline value={phase?.deadline ?? null} />
+        <p className="muted">
+          {night ? 'Đêm' : 'Ngày'} {pub.day}
+        </p>
+        <Deadline
+          value={phase?.deadline ?? null}
+          tick={phase?.kind === 'day_discussion' || phase?.kind === 'day_voting'}
+        />
       </div>
       <div className="join__alive" data-alive={myPublic?.alive ?? true}>
         <span className="dot" />
