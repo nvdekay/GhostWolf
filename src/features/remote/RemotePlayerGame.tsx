@@ -48,8 +48,10 @@ function PromptCard({
 }) {
   const fb = useFeedback()
   const submitted = snap.submissions.find((row) => row.prompt_id === prompt.id)
-  const submittedTargets =
-    submitted?.payload.targets ?? (submitted?.payload.poison ? [submitted.payload.poison] : [])
+  // Phù thủy gửi `targets: []` kèm `poison`: phải đọc `poison`, nếu không tải lại trang là mất.
+  const submittedTargets = submitted?.payload.poison
+    ? [submitted.payload.poison]
+    : (submitted?.payload.targets ?? [])
   const [key, setKey] = useState(prompt.id)
   const [targets, setTargets] = useState<string[]>(submittedTargets)
   const [heal, setHeal] = useState(!!submitted?.payload.heal)
