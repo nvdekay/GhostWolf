@@ -3,6 +3,7 @@ import { eligibleVoters, voteCandidates, votingChief, type DayStep, type GameSta
 import { useFeedback } from '@/app/feedback'
 import { Icon } from '@/components/Icon'
 import { cssVars } from '@/lib/css'
+import { play } from '@/lib/sound'
 import { useHost } from '@/features/host/context'
 import { viewOf } from '@/features/roles/roles'
 import { useTimer } from './useTimer'
@@ -38,6 +39,9 @@ export function Timer({
     }
     if (!t.expired) warned.current = false
   }, [t.expired, fb, readOnly])
+  useEffect(() => {
+    if (t.running && t.left <= 10) play('tick')
+  }, [t.running, t.left])
   const mm = Math.floor(t.left / 60)
   const ss = t.left % 60
   return (
