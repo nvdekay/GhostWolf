@@ -1,30 +1,18 @@
-import { expect, test, type Browser, type Page } from './fixtures'
-
-async function isolated(browser: Browser, width: number): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width, height: 844 } })
-  return context.newPage()
-}
+import { expect, test } from './fixtures'
+import { createRemoteRoom, joinRoom, openDevice } from './helpers'
 
 test('remote lobby: ready, chat, reconnect và moderation', async ({ browser }) => {
-  const host = await isolated(browser, 1280)
-  const an = await isolated(browser, 390)
-  const binh = await isolated(browser, 390)
+  const host = await openDevice(browser, 1280)
+  const an = await openDevice(browser)
+  const binh = await openDevice(browser)
 
-  await host.goto('/')
-  await host.getByRole('button', { name: 'Tạo ván mới' }).click()
-  await host.getByRole('button', { name: /Quản trò/ }).click()
-  await host.getByRole('radio', { name: /Chơi từ xa/ }).check()
-  await host.getByRole('button', { name: /Tạo phòng và lấy mã/ }).click()
-  const codeLabel = await host.getByRole('img', { name: /Mã phòng/ }).getAttribute('aria-label')
-  const code = codeLabel!.replace('Mã phòng', '').replace(/\s/g, '')
+  const code = await createRemoteRoom(host)
 
   for (const [page, name] of [
     [an, 'An'],
     [binh, 'Bình'],
   ] as const) {
-    await page.goto(`/?join=${code}`)
-    await page.getByLabel('Tên của bạn').fill(name)
-    await page.getByRole('button', { name: 'Vào phòng' }).click()
+    await joinRoom(page, code, name)
     await expect(page.getByRole('heading', { name: 'Đã vào phòng' })).toBeVisible()
   }
   for (const name of ['Chi', 'Dũng']) {
