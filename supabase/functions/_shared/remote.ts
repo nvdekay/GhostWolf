@@ -375,15 +375,26 @@ export function remoteProjection(s: GameState, settings: RemoteSettings): Remote
       step,
     )
     const actors = remoteRole ? stepActors(s, step).filter((p) => p.device) : []
-    const targets = availableTargets(s, step).map(publicTarget)
+    // Phù thủy chỉ được chọn người khi còn bình độc.
+    const pool =
+      step !== 'witch'
+        ? availableTargets(s, step)
+        : s.witch.poison
+          ? availableTargets(s, step, 'poison')
+          : []
+    const targets = pool.map(publicTarget)
     const wolfMembers = step === 'wolf' ? actors.map((p) => p.id) : []
     const victim = s.night?.actions.wolf
       ? s.players.find((p) => p.id === s.night!.actions.wolf)
       : undefined
     const payload: PromptPayload = {
       title: info.title.replace('Gọi ', ''),
-      instructions: info.hint || info.script,
-      min: info.pick[0],
+      instructions:
+        step === 'witch' && !s.witch.poison
+          ? 'Bình độc đã dùng. Xác nhận để đi ngủ.'
+          : info.hint || info.script,
+      // Gần cuối ván có thể còn ít mục tiêu hơn số phải chọn (Người thổi sáo).
+      min: Math.min(info.pick[0], targets.length),
       max: info.pick[1],
       targets,
       ...(step === 'witch'
