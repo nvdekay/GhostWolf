@@ -161,7 +161,7 @@ Rollback phải giữ nguyên nguyên tắc **forward-only**:
   hoãn khi project còn ở Supabase Free. Workflow dùng Actions runtime hiện hành và đã chạy pass.
 - [x] Realtime chat hosted đã smoke test; RT-03 dùng heartbeat server-derived, participant-only
       read, không cho client ghi bảng hay tự khai key. Online/offline vẫn chỉ là tín hiệu UI.
-- [ ] Chạy closed beta 6–8 và 12–16 người trên Wi-Fi + 4G/5G, ghi lại các chỉ số trong kế hoạch.
+- [ ] Chạy closed beta 6–8 và 12–16 người trên Wi-Fi + 4G/5G, ghi lại các chỉ số trong `docs/remote-play.md`.
 - [x] Khôi phục quyền **quản trò** khi đổi/mất thiết bị (FE-02): mã dùng một lần chỉ lưu hash,
       tự xoay sau khi chuyển quyền; thiết bị cũ mất quyền và thiết bị người chơi không được chuyển vai.
 - [x] Presence heartbeat qua RPC mỗi 15 giây, TTL 45 giây; host/member do server suy ra từ
