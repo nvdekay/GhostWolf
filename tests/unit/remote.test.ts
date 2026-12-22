@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { GameState } from '@engine'
 import {
   aggregateRemoteAction,
   aggregateRemoteVote,
@@ -6,7 +7,7 @@ import {
   parsePlayerCommand,
   remoteProjection,
 } from '@shared/remote.ts'
-import { run, startedGame } from './helpers'
+import { act, run, startedGame } from './helpers'
 
 describe('remote contracts', () => {
   it('parses player commands without accepting identity fields or oversized chat', () => {
@@ -135,5 +136,39 @@ describe('remote contracts', () => {
     expect(
       aggregateRemoteAction(state, [{ memberId: 'p0', payload: { targets: ['p2'] } }]),
     ).toEqual([{ type: 'effect.resolve', effectId: 7, target: 'p2' }])
+  })
+})
+
+describe('bug từ xa do bot tìm ra', () => {
+  const at = (g: GameState) => remoteProjection(g, DEFAULT_REMOTE_SETTINGS)
+
+  it('bỏ lượt hộ Cupid, Tiên tri, Người thổi sáo không bị engine từ chối', () => {
+    let g = startedGame(['cupid', 'wolf', 'seer', 'piper', 'villager'])
+    for (const step of ['cupid', 'wolf', 'seer', 'piper']) {
+      expect(at(g).step).toBe(step)
+      const memberId = at(g).prompts[0]!.memberId
+      g = run(
+        g,
+        ...aggregateRemoteAction(g, [{ memberId, payload: { targets: [], timeout: true } }]),
+      )
+    }
+    expect(at(g).kind).toBe('night_review')
+  })
+
+  it('Phù thủy nhận được danh sách người để đầu độc', () => {
+    const g = act(startedGame(['witch', 'wolf', 'villager', 'villager', 'villager']), 'wolf', {
+      targets: ['p2'],
+    })
+    expect(at(g).prompts[0]!.payload.targets).toHaveLength(5)
+    const used = { ...g, witch: { heal: true, poison: false } }
+    expect(at(used).prompts[0]!.payload).toMatchObject({ targets: [], poisonAvailable: false })
+  })
+
+  it('Người thổi sáo chỉ còn một mục tiêu thì chỉ cần chọn một', () => {
+    let g = startedGame(['piper', 'wolf', 'villager', 'villager'])
+    g = act(g, 'wolf', { targets: ['p3'] })
+    g = structuredClone(g)
+    g.players.forEach((p) => (p.charmed = p.id === 'p2' || p.id === 'p3'))
+    expect(at(g).prompts[0]!.payload).toMatchObject({ min: 1, max: 2 })
   })
 })
