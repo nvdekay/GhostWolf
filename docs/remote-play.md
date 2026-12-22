@@ -45,3 +45,37 @@ Chat của phòng đã đóng được xóa theo lịch retention 30 ngày.
 Voice dùng WebRTC P2P và không ghi âm. Database chỉ giữ session/signaling ngắn hạn; mỗi kênh tối
 đa 16 người voice đồng thời. Mic luôn bắt đầu ở trạng thái tắt và trình duyệt chỉ xin quyền khi
 người dùng chủ động bật mic.
+
+## Quyết định thiết kế
+
+| Quyết định                  | Giá trị hiện tại                                     |
+| --------------------------- | ---------------------------------------------------- |
+| Quản trò                    | Vai trò riêng, không tham gia với tư cách người chơi |
+| Sói hòa phiếu               | Không cắn ai                                         |
+| Chat Sói sau trận           | Công khai mặc định, có cấu hình tắt                  |
+| Phiếu ban ngày              | Chỉ công khai tổng sau khi khóa                      |
+| Xóa tin                     | Chỉ quản trò                                         |
+| Hai thiết bị cùng tài khoản | Thiết bị mới giành quyền điều khiển                  |
+| Thông báo người bị mê hoặc  | Có, qua thông báo riêng                              |
+| Voice                       | Mic mặc định tắt, không ghi âm; không có video       |
+| Browser notification        | Chưa có                                              |
+| Chat phòng đã đóng          | Giữ 30 ngày                                          |
+
+## Việc còn lại
+
+1. Kiểm tra trên iOS/Android thật: bàn phím ảo che nút chính, focus/keyboard, voice trên mạng thật.
+2. Closed beta vòng 1: 6–8 người, trộn Wi-Fi/4G/5G; sửa lỗi blocker rồi chạy lại bộ test.
+3. Closed beta vòng 2: 12–16 người, chủ động tạo reconnect, takeover và AFK.
+4. Chỉ mở rộng khi beta đạt các chỉ số:
+   - Ít nhất 80% phòng đã bắt đầu đi tới kết quả.
+   - Ít hơn 2% lệnh người chơi thất bại không do validation.
+   - Reconnect trong vòng 5 giây ở mạng bình thường.
+   - Không có sự cố đọc chéo vai, prompt hoặc chat bí mật.
+   - Ván 12 người không cần quản trò nhập hộ khi mọi người online.
+   - Người mới hiểu trạng thái gửi hành động mà không cần hướng dẫn ngoài ứng dụng.
+
+## Hướng phát triển
+
+Chat nghĩa địa; kênh riêng cho Cặp đôi; push notification/PWA; chế độ bất đồng bộ; khai báo action
+cho vai tùy chỉnh; quản trò cùng chơi; spectator có delay; matchmaking và phòng công khai; replay
+theo timeline; thống kê chất lượng kết nối TURN/WebRTC (không chứa nội dung audio).
