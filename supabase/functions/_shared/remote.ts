@@ -137,11 +137,15 @@ export function aggregateRemoteAction(
     ]
   }
   const payload = submissions[0]?.payload
-  if (!payload) return [{ type: 'night.act', ...base, targets: [], timeout: true }]
+  const targets = step === 'witch' ? [] : (payload?.targets ?? [])
+  // Trùng mục tiêu là dữ liệu sai: bỏ lượt thay vì để engine từ chối và kẹt cả ván.
+  const broken = new Set(targets).size !== targets.length
+  if (!payload || payload.timeout || broken)
+    return [{ type: 'night.act', ...base, targets: [], timeout: true }]
   const action: Extract<Command, { type: 'night.act' }> = {
     type: 'night.act',
     ...base,
-    targets: payload.targets ?? [],
+    targets,
     ...(step === 'witch' ? { heal: !!payload.heal, poison: payload.poison ?? null } : {}),
   }
   return [action]
