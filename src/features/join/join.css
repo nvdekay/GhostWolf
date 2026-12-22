@@ -34,6 +34,12 @@
   justify-content: space-between;
 }
 
+.join__tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .join__meta {
   font-size: 14px;
 }

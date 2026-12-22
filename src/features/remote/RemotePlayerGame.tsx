@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useFeedback } from '@/app/feedback'
 import { Icon } from '@/components/Icon'
+import { SoundToggle } from '@/components/SoundToggle'
 import { HoldToReveal } from '@/features/join/HoldToReveal'
 import type { RoleView } from '@/features/roles/roles'
 import type { RoomSnapshot } from '@/realtime/roomStore'
@@ -197,9 +198,12 @@ export function RemotePlayerGame({
         <span className="muted join__meta">
           {room.name} · {me.name}
         </span>
-        <button className="btn btn-ghost btn-ghost--muted" onClick={onLeave}>
-          Rời phòng
-        </button>
+        <div className="join__tools">
+          <SoundToggle />
+          <button className="btn btn-ghost btn-ghost--muted" onClick={onLeave}>
+            Rời phòng
+          </button>
+        </div>
       </div>
       <div className="join__phase">
         <span className="gold-text">

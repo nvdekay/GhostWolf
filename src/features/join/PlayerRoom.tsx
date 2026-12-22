@@ -4,8 +4,8 @@ import { useFeedback } from '@/app/feedback'
 import { useSession } from '@/app/session'
 import { Icon } from '@/components/Icon'
 import { Dialog } from '@/components/overlay'
-import { Crescent, FlipCard } from '@/components/ui'
-import { Paper } from '@/components/ui'
+import { SoundToggle } from '@/components/SoundToggle'
+import { Crescent, FlipCard, Paper } from '@/components/ui'
 import { prefersReducedMotion } from '@/lib/media'
 import { supabase } from '@/lib/supabase'
 import { useHideWhenAway } from '@/lib/useHideWhenAway'
@@ -130,9 +130,12 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
   const header = (meta: string) => (
     <div className="join__bar join__bar--split">
       <span className="muted join__meta">{meta}</span>
-      <button className="btn btn-ghost btn-ghost--muted" onClick={() => setConfirmLeave(true)}>
-        Rời phòng
-      </button>
+      <div className="join__tools">
+        {remote && <SoundToggle />}
+        <button className="btn btn-ghost btn-ghost--muted" onClick={() => setConfirmLeave(true)}>
+          Rời phòng
+        </button>
+      </div>
     </div>
   )
 
