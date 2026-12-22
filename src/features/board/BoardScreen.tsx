@@ -234,9 +234,6 @@ export function BoardScreen() {
 
   const fire = (p: Primary) =>
     exec(p.command, () => {
-      if (p.command.type === 'night.end') fb.curtain('Trời sáng', 'Ngày ' + s.day, 'sun')
-      if (p.command.type === 'night.start')
-        fb.curtain('Màn đêm buông xuống', 'Đêm ' + (s.day + 1), 'moon')
       if (p.command.type === 'vote.tally' || p.command.type === 'night.start')
         setDraft({ votes: {}, chiefVote: null })
     })

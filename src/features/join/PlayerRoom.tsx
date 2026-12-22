@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNav } from '@/app/App'
 import { useFeedback } from '@/app/feedback'
 import { useSession } from '@/app/session'
+import { useAtmosphere } from '@/app/useAtmosphere'
 import { Icon } from '@/components/Icon'
 import { Dialog } from '@/components/overlay'
 import { SoundToggle } from '@/components/SoundToggle'
@@ -38,6 +39,7 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
   )
 
   const { room, game, me } = snap
+  useAtmosphere(game, { sound: room?.options.mode === 'remote', me: me?.id })
   const remoteMemberId = room?.options.mode === 'remote' && me?.status === 'active' ? me.id : null
   useEffect(() => {
     if (!remoteMemberId) return

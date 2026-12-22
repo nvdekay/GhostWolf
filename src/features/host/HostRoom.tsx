@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import type { GameCommand } from '@shared/commands.ts'
 import { useNav } from '@/app/App'
 import { useFeedback } from '@/app/feedback'
 import { useSession } from '@/app/session'
+import { useAtmosphere } from '@/app/useAtmosphere'
 import { Crescent, Paper } from '@/components/ui'
 import { refreshRoom, useRoom } from '@/realtime/roomStore'
 import { sendGameCommand } from '@/services/game'
@@ -75,15 +76,7 @@ export function HostRoom({ roomId }: { roomId: string }) {
     [derivedKey],
   )
 
-  // Nền tối hơn khi bàn đang ở ban đêm.
-  const night = derived === 'board' && game?.public_state.phase === 'night'
-  useEffect(() => {
-    const el = document.getElementById('app-root')
-    if (el) el.dataset.night = String(night)
-    return () => {
-      if (el) el.dataset.night = 'false'
-    }
-  }, [night])
+  useAtmosphere(game, { sound: true })
 
   const run = useCallback(
     async (cmd: GameCommand, opts: { silent?: boolean } = {}) => {
