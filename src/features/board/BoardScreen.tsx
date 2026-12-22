@@ -104,6 +104,11 @@ export function BoardScreen() {
   const alive = s.players.filter((p) => p.alive)
   const effect = s.effects[0]
   const blocked = !!effect || !!s.winner
+  // Người bị loại tự chọn trên máy mình: quản trò khóa lượt như bước đêm, không chọn thay.
+  const remoteEffect =
+    room.options.mode === 'remote' &&
+    !!effect &&
+    !!s.players.find((p) => p.id === effect.playerId)?.device
   const remoteMissing =
     room.options.mode === 'remote' && snap.remotePhase
       ? snap.prompts.filter(
@@ -423,7 +428,9 @@ export function BoardScreen() {
           {effect && !shared && (
             <div className="effect-note" role="status">
               <Icon name="alert" size={18} />
-              Còn hiệu ứng cần xử lý trước khi tiếp tục.
+              {remoteEffect
+                ? `Chờ ${s.players.find((p) => p.id === effect.playerId)?.name} chọn trên máy của họ, rồi khóa lượt.`
+                : 'Còn hiệu ứng cần xử lý trước khi tiếp tục.'}
             </div>
           )}
           {shared ? (
@@ -596,7 +603,7 @@ export function BoardScreen() {
           onPick={(team) => void exec({ type: 'finish', team }, () => setDialog(null))}
         />
       )}
-      {effect && !shared && (
+      {effect && !shared && !remoteEffect && (
         <EffectDialog
           s={s}
           effect={effect}
