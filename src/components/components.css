@@ -384,6 +384,8 @@
 }
 
 .flip__back-frame {
+  position: relative;
+  overflow: hidden;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -392,6 +394,24 @@
   gap: 16px;
   border: 1px solid rgba(138, 98, 40, 0.25);
   border-radius: 8px;
+}
+
+/* Vệt sáng lướt qua mặt lưng: giống nhau cho mọi vai, không gợi ý gì về lá bài. */
+.flip__back-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 40%, rgba(225, 173, 102, 0.22), transparent 60%);
+  transform: translateX(-100%);
+  animation: sheen 3.6s ease-in-out infinite;
+}
+
+@keyframes sheen {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 .flip__brand {
