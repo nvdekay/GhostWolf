@@ -3,6 +3,7 @@ import { type Effect, type GameState, type Player, type PublicState } from '@eng
 import { Icon } from '@/components/Icon'
 import { Dialog } from '@/components/overlay'
 import { RoleMedal } from '@/components/ui'
+import { toggleSound, useSoundOn } from '@/lib/sound'
 import { viewOf } from '@/features/roles/roles'
 import './board.css'
 
@@ -160,13 +161,19 @@ export function MenuSheet({
   onReset: () => void
   onLobby: () => void
 }) {
+  const soundOn = useSoundOn()
   const items: {
-    icon: 'list' | 'info' | 'home' | 'check' | 'users'
+    icon: 'volume' | 'volumeOff' | 'list' | 'info' | 'home' | 'check' | 'users'
     label: string
     on: () => void
   }[] = [
     { icon: 'list', label: 'Mở nhật ký ván', on: onLog },
     { icon: 'info', label: 'Cách chơi', on: onHowto },
+    {
+      icon: soundOn ? 'volume' : 'volumeOff',
+      label: soundOn ? 'Tắt âm thanh' : 'Bật âm thanh',
+      on: toggleSound,
+    },
     { icon: 'users', label: 'Xem phòng và mã phòng', on: onLobby },
     { icon: 'home', label: 'Về trang chủ (ván vẫn được lưu)', on: onHome },
     { icon: 'check', label: 'Kết thúc ván', on: onEnd },
