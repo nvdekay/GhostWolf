@@ -93,7 +93,19 @@ export interface PrivateProjection {
 
 export interface RemoteSubmission {
   memberId: string
-  payload: { targets?: string[]; heal?: boolean; poison?: string | null }
+  /** `timeout`: quản trò bỏ lượt hộ người mất kết nối. */
+  payload: { targets?: string[]; heal?: boolean; poison?: string | null; timeout?: boolean }
+}
+
+/**
+ * Thông tin riêng phải bỏ khi trạng thái lùi lại (hoàn tác, reset). Ban đêm, projection ghi lại
+ * đủ thông tin còn đúng của chính đêm đó nên xóa từ đêm này; ban ngày chỉ xóa các ngày sau.
+ */
+export function privatePrune(s: GameState): { fromDay: number; charmed: string[] } {
+  return {
+    fromDay: s.phase === 'night' ? s.day : s.day + 1,
+    charmed: s.players.filter((p) => p.charmed).map((p) => p.id),
+  }
 }
 
 /** Tổng hợp lựa chọn riêng thành đúng command mà engine hiện tại hiểu. */

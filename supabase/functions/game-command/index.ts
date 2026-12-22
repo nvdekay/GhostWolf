@@ -12,6 +12,7 @@ import {
   aggregateRemoteAction,
   aggregateRemoteVote,
   DEFAULT_REMOTE_SETTINGS,
+  privatePrune,
   remoteProjection,
   type RemoteSubmission,
   type RoomOptions,
@@ -364,7 +365,10 @@ async function gameCommand(
     p_assignments: assignments,
     p_remote:
       room.options.mode === 'remote'
-        ? remoteProjection(next, { ...DEFAULT_REMOTE_SETTINGS, ...room.options })
+        ? {
+            ...remoteProjection(next, { ...DEFAULT_REMOTE_SETTINGS, ...room.options }),
+            ...(popHistory || command.type === 'reset' ? { prune: privatePrune(next) } : {}),
+          }
         : null,
   })
   if (error) {
