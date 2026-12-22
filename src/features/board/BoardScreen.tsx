@@ -97,6 +97,9 @@ export function BoardScreen() {
   const voteMode =
     !night && s.dayState?.step === 'vote' && !s.dayState.result && !s.dayState.resolved
   const candidates = new Set(voteMode ? voteCandidates(s).map((p) => p.id) : [])
+  // Phiếu nháp cho người vừa bị loại (hoặc ngoài nhóm bầu lại) không được tính.
+  const votes = Object.fromEntries(Object.entries(draft.votes).filter(([id]) => candidates.has(id)))
+  const chiefVote = draft.chiefVote && candidates.has(draft.chiefVote) ? draft.chiefVote : null
   const viewedAt = new Map(snap.assignments.map((a) => [a.member_id, a.viewed_at]))
   const alive = s.players.filter((p) => p.alive)
   const effect = s.effects[0]
@@ -182,7 +185,7 @@ export function BoardScreen() {
     if (night && nm) primary = nm.primary
     else if (s.dayState) {
       const d = s.dayState
-      const sum = Object.values(draft.votes).reduce((a, b) => a + b, 0)
+      const sum = Object.values(votes).reduce((a, b) => a + b, 0)
       const max = eligibleVoters(s).length
       if (d.step === 'announce')
         primary = {
@@ -201,7 +204,7 @@ export function BoardScreen() {
       else if (d.step === 'vote' && !d.result)
         primary = {
           label: 'Xem kết quả',
-          command: { type: 'vote.tally', votes: draft.votes, chiefVote: draft.chiefVote },
+          command: { type: 'vote.tally', votes, chiefVote },
           disabled: sum === 0 || sum > max,
           hint:
             sum > max
