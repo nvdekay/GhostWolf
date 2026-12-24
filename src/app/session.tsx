@@ -1,17 +1,29 @@
-/* Phiên ẩn danh Supabase: không đăng ký, danh tính giữ qua refresh (token lưu bởi supabase-js). */
+/*
+ * Mặc định là phiên ẩn danh Supabase: không đăng ký, danh tính giữ qua refresh. Đăng nhập Google
+ * nâng cấp chính phiên đó (giữ nguyên userId); chỉ quản trò cần.
+ */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import type { User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
+import { googleAccount, type GoogleAccount } from '@/services/account'
 
 interface Session {
   userId: string | null
+  /** Tài khoản Google đã liên kết; null là đang ẩn danh. */
+  account: GoogleAccount | null
   error: string | null
   retry: () => void
 }
 
-const SessionContext = createContext<Session>({ userId: null, error: null, retry: () => {} })
+const SessionContext = createContext<Session>({
+  userId: null,
+  account: null,
+  error: null,
+  retry: () => {},
+})
 
 interface SessionResult {
-  userId: string | null
+  user: User | null
   error: string | null
 }
 
@@ -23,15 +35,15 @@ function ensureAnonymousSession() {
   sessionInitialization = (async (): Promise<SessionResult> => {
     try {
       const { data } = await supabase.auth.getSession()
-      if (data.session?.user) return { userId: data.session.user.id, error: null }
+      if (data.session?.user) return { user: data.session.user, error: null }
       const result = await supabase.auth.signInAnonymously()
-      if (!result.error && result.data.user) return { userId: result.data.user.id, error: null }
+      if (!result.error && result.data.user) return { user: result.data.user, error: null }
     } catch {
       // Normalize network/storage failures to the same retryable user-facing state.
     }
     sessionInitialization = null
     return {
-      userId: null,
+      user: null,
       error: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
     }
   })()
@@ -39,7 +51,7 @@ function ensureAnonymousSession() {
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [userId, setUserId] = useState<string | null>(null)
+  const [user, setUser] = useState<User | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
 
@@ -50,10 +62,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const result = await ensureAnonymousSession()
       if (cancelled) return
       setError(result.error)
-      if (result.userId) setUserId(result.userId)
+      if (result.user) setUser(result.user)
     })()
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      if (s?.user) setUserId(s.user.id)
+      if (s?.user) setUser(s.user)
     })
     return () => {
       cancelled = true
@@ -63,7 +75,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const retry = useCallback(() => setAttempt((value) => value + 1), [])
   return (
-    <SessionContext.Provider value={{ userId, error, retry }}>{children}</SessionContext.Provider>
+    <SessionContext.Provider
+      value={{ userId: user?.id ?? null, account: googleAccount(user), error, retry }}
+    >
+      {children}
+    </SessionContext.Provider>
   )
 }
 
