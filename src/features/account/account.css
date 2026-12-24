@@ -1,0 +1,76 @@
+.account {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.account__email {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+
+.account__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 18px;
+}
+
+.account__links .link-btn {
+  display: inline-flex;
+  align-items: center;
+}
+
+.google-login {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.google-login__err {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  color: var(--danger);
+}
+
+.google-login__legal {
+  font-size: 14px;
+}
+
+.google-login__legal a {
+  color: var(--gold-ink);
+}
+
+/* Theo hướng dẫn nhận diện của Google: nền trắng, logo giữ nguyên màu. */
+.google-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid #747775;
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: #1f1f1f;
+  font:
+    500 17px/1.2 Roboto,
+    Arial,
+    sans-serif;
+  cursor: pointer;
+}
+
+.google-btn:hover {
+  background: #f7f8f8;
+}
+
+.google-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
