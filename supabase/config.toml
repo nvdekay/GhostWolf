@@ -437,8 +437,8 @@ site_url = "https://ghostwolf.khanhnvd.click"
 additional_redirect_urls = ["https://ghostwolf.khanhnvd.click", "https://ghostwolf.vercel.app"]
 
 [remotes.production.auth.rate_limit]
-# Production chặt hơn local (300): số lần đăng nhập ẩn danh mỗi giờ mỗi IP.
-anonymous_users = 30
+# Số phiên ẩn danh mới mỗi giờ mỗi IP. Đủ cho vài nhóm đông chung Wi-Fi hoặc chung IP nhà mạng 4G.
+anonymous_users = 150
 
 # Giữ mặc định an toàn của Supabase hosted cho đăng nhập email/MFA (app không dùng, nhưng không nới lỏng).
 [remotes.production.auth.email]
