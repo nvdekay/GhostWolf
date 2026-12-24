@@ -33,6 +33,10 @@ npm run db:reset                       # re-apply all migrations locally
 
 The server is authoritative. The browser reads Postgres through RLS and Realtime, and changes room and game state only through Edge Functions or RPCs. The few direct table writes (custom roles and presets in `services/library.ts`, voice signal cleanup in `services/voice.ts`) are protected by RLS.
 
+### Accounts
+
+Everyone starts as an anonymous Supabase user (`src/app/session.tsx`). Hosting requires Google: `create_room` and `recover_room_host` call `gw_require_host_account()`, which reads `auth.users.raw_app_meta_data`; the UI gate is only cosmetic. `linkIdentity` upgrades the anonymous user in place, so `userId` and owned rows are kept. Tests get a host with `hostClient()` (`tests/integration/env.ts`) or `signInHost(page)` (`tests/e2e/helpers.ts`), never through the real Google page.
+
 ### Host command path
 
 `src/services/game.ts` → `game-command` Edge Function → engine → `commit_game` RPC.
