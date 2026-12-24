@@ -4,6 +4,9 @@ import { useSession } from '@/app/session'
 import { Icon } from '@/components/Icon'
 import { Sheet } from '@/components/overlay'
 import { Crescent, Ornament, WolfEmblem } from '@/components/ui'
+import { AccountBar } from '@/features/account/AccountBar'
+import { GoogleSheet } from '@/features/account/GoogleSheet'
+import { loginReturn } from '@/lib/loginReturn'
 import { mySessions, recoverRoomHost, type SessionSummary } from '@/services/rooms'
 import { toAppError } from '@/services/errors'
 import { HowToSheet } from './HowToSheet'
@@ -11,15 +14,20 @@ import './home.css'
 
 export function HomeScreen() {
   const nav = useNav()
-  const { userId } = useSession()
+  const { userId, account } = useSession()
   const [sessions, setSessions] = useState<SessionSummary[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [howto, setHowto] = useState(false)
-  const [recovering, setRecovering] = useState(false)
+  const [recovering, setRecovering] = useState(() => loginReturn.intent === 'recover')
   const [recoveryCode, setRecoveryCode] = useState('')
   const [recoveryKey, setRecoveryKey] = useState('')
   const [recoveryError, setRecoveryError] = useState('')
   const [recoveryBusy, setRecoveryBusy] = useState(false)
+
+  useEffect(() => {
+    // Chỉ mở lại bảng khôi phục đúng một lần sau khi đăng nhập xong.
+    loginReturn.intent = null
+  }, [])
 
   const recover = async () => {
     if (recoveryCode.length !== 6 || !recoveryKey.trim()) return
@@ -132,6 +140,7 @@ export function HomeScreen() {
               Khôi phục quản trò
             </button>
           </div>
+          <AccountBar />
           <div className="home__footer">
             <span className="gold-text">
               <Icon name="moon" size={15} />
@@ -146,7 +155,10 @@ export function HomeScreen() {
           <HowToSheet />
         </Sheet>
       )}
-      {recovering && (
+      {recovering && !account && (
+        <GoogleSheet intent="recover" onClose={() => setRecovering(false)} />
+      )}
+      {recovering && account && (
         <Sheet onClose={() => setRecovering(false)} label="Khôi phục quyền quản trò">
           <div className="recovery-form">
             <div>
