@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures'
-import { curtainGone, nextFrame } from './helpers'
+import { curtainGone, nextFrame, signInHost } from './helpers'
 
 const WIDTHS = [320, 360, 390, 768, 1024, 1440, 1920]
 const SHOTS = process.env.E2E_SHOTS
@@ -32,6 +32,7 @@ async function checkAll(page: Page, name: string) {
 }
 
 test('không tràn ngang, nút đủ lớn ở mọi kích thước', async ({ page }) => {
+  await signInHost(page)
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Tạo ván mới' })).toBeVisible()
   await checkAll(page, 'home')

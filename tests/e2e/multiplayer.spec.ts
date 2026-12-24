@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from './fixtures'
-import { boardIdle } from './helpers'
+import { boardIdle, signInHost } from './helpers'
 
 const DESKTOP = { width: 1280, height: 860 }
 const PHONE = { width: 390, height: 844 }
@@ -36,6 +36,7 @@ test('quản trò và hai người chơi trên ba thiết bị', async ({ browse
   const seen2 = watchAssignments(p2.page)
 
   // — Quản trò tạo phòng —
+  await signInHost(host.page)
   await host.page.goto('/')
   await host.page.getByRole('button', { name: 'Tạo ván mới' }).click()
   await host.page.getByRole('button', { name: /Quản trò/ }).click()

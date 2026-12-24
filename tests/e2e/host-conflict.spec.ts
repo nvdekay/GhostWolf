@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import { signInHost } from './helpers'
 
 test('hai tab quản trò cùng thao tác thì tab conflict tự tải state mới', async ({ browser }) => {
   const context = await browser.newContext({
@@ -7,6 +8,7 @@ test('hai tab quản trò cùng thao tác thì tab conflict tự tải state m�
   })
   const first = await context.newPage()
 
+  await signInHost(first)
   await first.goto('/')
   await first.getByRole('button', { name: 'Tạo ván mới' }).click()
   await first.getByRole('button', { name: /Quản trò/ }).click()

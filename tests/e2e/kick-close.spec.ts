@@ -1,9 +1,11 @@
 import { expect, test } from './fixtures'
+import { signInHost } from './helpers'
 
 test('kick, mất mạng rồi vào lại, đóng phòng: máy người chơi xử lý đúng', async ({ browser }) => {
   const host = await (
     await browser.newContext({ viewport: { width: 1280, height: 860 } })
   ).newPage()
+  await signInHost(host)
   await host.goto('/')
   await host.getByRole('button', { name: 'Tạo ván mới' }).click()
   await host.getByRole('button', { name: /Quản trò/ }).click()

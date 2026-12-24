@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import { signInHost } from './helpers'
 
 test('sheet giữ focus, đóng bằng Escape và trả focus về nút mở', async ({ page }) => {
   await page.goto('/')
@@ -16,6 +17,7 @@ test('sheet giữ focus, đóng bằng Escape và trả focus về nút mở', a
 })
 
 test('dialog tuần hoàn focus và trả focus về nút mở', async ({ page }) => {
+  await signInHost(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'Tạo ván mới' }).click()
   await page.getByRole('button', { name: /Quản trò/ }).click()

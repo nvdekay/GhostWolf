@@ -1,8 +1,10 @@
 import { expect, test } from './fixtures'
+import { signInHost } from './helpers'
 
 test('mã một lần chuyển quyền quản trò sang thiết bị mới', async ({ browser }) => {
   const oldContext = await browser.newContext({ viewport: { width: 1280, height: 860 } })
   const oldHost = await oldContext.newPage()
+  await signInHost(oldHost)
   await oldHost.goto('/')
   await oldHost.getByRole('button', { name: 'Tạo ván mới' }).click()
   await oldHost.getByRole('button', { name: /Quản trò/ }).click()
@@ -22,6 +24,7 @@ test('mã một lần chuyển quyền quản trò sang thiết bị mới', asy
 
   const newContext = await browser.newContext({ viewport: { width: 390, height: 844 } })
   const newHost = await newContext.newPage()
+  await signInHost(newHost)
   await newHost.goto('/')
   await newHost.getByRole('button', { name: 'Khôi phục quản trò' }).click()
   await newHost.getByLabel('Mã phòng khôi phục').fill(roomCode)
@@ -38,6 +41,7 @@ test('mã một lần chuyển quyền quản trò sang thiết bị mới', asy
 
   const thirdContext = await browser.newContext({ viewport: { width: 390, height: 844 } })
   const third = await thirdContext.newPage()
+  await signInHost(third)
   await third.goto('/')
   await third.getByRole('button', { name: 'Khôi phục quản trò' }).click()
   await third.getByLabel('Mã phòng khôi phục').fill(roomCode)

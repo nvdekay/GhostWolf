@@ -1,4 +1,5 @@
 import { expect, type Browser, type Page } from '@playwright/test'
+import { hostClient } from '../integration/env.ts'
 
 /** Chờ trình duyệt vẽ xong (sau khi đổi kích thước, mở dialog…) thay cho sleep cố định. */
 export const nextFrame = (page: Page) =>
@@ -18,8 +19,21 @@ export const boardIdle = (page: Page) =>
 export const openDevice = async (browser: Browser, width = 390, height = 844) =>
   (await browser.newContext({ viewport: { width, height } })).newPage()
 
+/** Mở trang bằng tài khoản quản trò đã có Google (không đi qua trang Google thật). */
+export async function signInHost(page: Page) {
+  const { db } = await hostClient()
+  const { data, error } = await db.auth.refreshSession()
+  if (error) throw error
+  await page.context().addInitScript((session) => {
+    if (localStorage.getItem('e2e.host')) return
+    localStorage.setItem('e2e.host', '1')
+    localStorage.setItem('gw.auth', session)
+  }, JSON.stringify(data.session))
+}
+
 /** Tạo phòng chơi từ xa trên máy quản trò, trả về mã phòng. */
 export async function createRemoteRoom(host: Page): Promise<string> {
+  await signInHost(host)
   await host.goto('/')
   await host.getByRole('button', { name: 'Tạo ván mới' }).click()
   await host.getByRole('button', { name: /Quản trò/ }).click()

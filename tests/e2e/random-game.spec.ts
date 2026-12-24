@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from './fixtures'
-import { boardIdle, curtainGone } from './helpers'
+import { boardIdle, curtainGone, signInHost } from './helpers'
 
 // Chơi ngẫu nhiên trọn ván 10 người (đủ vai đặc biệt + Trưởng làng) để bắt chỗ kẹt luồng / lỗi UI.
 const NAMES = ['Một', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười']
@@ -73,6 +73,7 @@ test('chơi ngẫu nhiên trọn ván 10 người', async ({ page }) => {
   const log: string[] = []
 
   await page.setViewportSize({ width: 1280, height: 860 })
+  await signInHost(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'Tạo ván mới' }).click()
   await page.getByRole('button', { name: /Quản trò/ }).click()
