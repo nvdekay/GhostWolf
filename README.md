@@ -217,6 +217,26 @@ Production TURN dùng `CLOUDFLARE_TURN_KEY_ID` và `CLOUDFLARE_TURN_API_TOKEN` t
 > Không đặt TURN key ở Vercel, biến `VITE_*`, log hoặc commit; browser chỉ nhận credential ngắn hạn
 > sau khi backend xác minh user đang sở hữu voice session.
 
+### Đăng nhập Google
+
+Quản trò phải đăng nhập Google mới tạo phòng hoặc khôi phục quyền quản trò; người chơi vẫn ẩn danh.
+Luật này nằm trong `gw_require_host_account()` ở database.
+
+1. Google Cloud Console → Google Auth Platform: điền tên app, trang chủ, link
+   `https://ghostwolf.khanhnvd.click/privacy.html`; chỉ dùng scope `openid`, `email`, `profile`; chuyển
+   sang **In production**.
+2. Tạo OAuth client loại **Web application** với hai redirect URI:
+   `https://ztyefvgplgafhfukmkxh.supabase.co/auth/v1/callback` và
+   `http://127.0.0.1:54321/auth/v1/callback` (local).
+3. Supabase Dashboard → Authentication: bật provider Google (dán Client ID và Secret), bật
+   **Allow manual linking**.
+4. Local: đặt `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` và `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`
+   trong `supabase/.env`, rồi chạy lại `db:start`. Test tự động không cần bước này.
+
+> [!IMPORTANT]
+> Bật Google trên Supabase **trước** khi `db push` migration `20261223000000`, nếu không sẽ không ai
+> tạo được phòng. `supabase config push` cần hai biến trên trong môi trường, nếu không sẽ ghi đè mất key.
+
 ### Frontend
 
 Project Vercel `ghostwolf` nối với repo GitHub: mỗi lần push lên `main` tự build và deploy. Biến
