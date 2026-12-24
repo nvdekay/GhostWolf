@@ -29,7 +29,7 @@ X-Content-Type-Options: nosniff
 ## 2. Đăng nhập ẩn danh và rate limit
 
 - Theo quyết định sản phẩm ngày 2026-10-27, production không dùng CAPTCHA để người chơi vào thẳng ứng dụng. Cloudflare Turnstile widget, Vercel site key và Supabase enforcement đều đã gỡ.
-- Authentication → Rate Limits giới hạn anonymous sign-ins theo IP: local là 300/giờ, production là 30/giờ trong `supabase/config.toml`.
+- Authentication → Rate Limits giới hạn anonymous sign-ins theo IP: local là 300/giờ, production là 150/giờ trong `supabase/config.toml`.
 
 Giới hạn nghiệp vụ đã có trong database (migration `20261025000100`):
 
@@ -70,6 +70,13 @@ Ba Edge Function `game-command`, `player-command` và `voice-ice` ghi log JSON �
 - `active_voice_sessions` chỉ đếm session voice còn heartbeat trong 45 giây, không chứa tên,
   SDP/ICE hoặc nội dung âm thanh.
 - Cảnh báo thêm: prompt hết hạn tăng đột biến, `afk_total` tăng nhanh, hoặc takeover thiết bị bất thường.
+
+`host_games` đếm ván theo quản trò (tính khi sang Đêm 2 hoặc có phe thắng sớm hơn), chỉ để lấy số
+liệu cho gói trả phí, chưa chặn gì. Xem tổng hợp theo tuần, không có email hay mã người dùng:
+
+```bash
+supabase db query --linked "select jsonb_pretty(public.admin_host_usage(8))"
+```
 
 GitHub Actions workflow `.github/workflows/production-health.yml` chạy mỗi giờ và có thể chạy
 tay. Script `npm run health:production` kiểm tra frontend + security headers, preflight của hai
@@ -153,7 +160,7 @@ Rollback phải giữ nguyên nguyên tắc **forward-only**:
 ## 7. Trạng thái hiện tại và việc còn lại
 
 - [x] Không dùng CAPTCHA theo quyết định sản phẩm; Turnstile đã gỡ khỏi code, Vercel, Cloudflare
-      và Supabase config. Anonymous rate limit production là 30/giờ/IP.
+      và Supabase config. Anonymous rate limit production là 150/giờ/IP.
 - [x] Migration Supabase Cron, dọn run history và RPC health đã deploy; lần chạy hosted
       `2026-10-28 03:17 UTC` hoàn thành với trạng thái `succeeded` và các health run sau đó đều pass.
 - [~] Synthetic health/cron/expired-prompt alert mỗi giờ qua GitHub Actions đã có; alert dựa
