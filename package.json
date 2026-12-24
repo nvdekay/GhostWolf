@@ -16,6 +16,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "bots": "node tests/bots/run.ts",
+    "dev:host": "node tests/bots/hostWindow.ts",
     "health:production": "node scripts/production-health.mjs",
     "db:start": "supabase start -x edge-runtime",
     "db:reset": "supabase db reset",
