@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { GameState } from '@engine'
-import { anonClient, command, playerCommand, rpc } from './env'
+import { anonClient, hostClient, command, playerCommand, rpc } from './env'
 
 interface Actor {
   db: SupabaseClient
@@ -29,7 +29,7 @@ const game = async (body: Record<string, unknown>) => {
 }
 
 beforeAll(async () => {
-  host = await anonClient()
+  host = await hostClient()
   const created = await rpc<{ id: string; code: string }>(host.db, 'create_room', {
     p_name: 'Remote vote',
     p_options: { mode: 'remote', allowVoteChange: true },

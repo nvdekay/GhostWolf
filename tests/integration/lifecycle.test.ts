@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { GameState } from '@engine'
-import { anonClient, command, rpc } from './env'
+import { anonClient, hostClient, command, rpc } from './env'
 
 let host: { db: SupabaseClient; uid: string }
 let player: { db: SupabaseClient; uid: string }
@@ -24,7 +24,7 @@ const state = async () =>
     .state as GameState
 
 beforeAll(async () => {
-  host = await anonClient()
+  host = await hostClient()
   player = await anonClient()
   const { data: room } = await rpc<{ id: string; code: string }>(host.db, 'create_room', {
     p_name: 'Vòng đời',

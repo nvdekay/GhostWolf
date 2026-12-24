@@ -31,13 +31,25 @@ assertLocal('SUPABASE_URL', env.url)
 assertLocal('FUNCTIONS_URL', process.env.FUNCTIONS_URL)
 const playerSessions = new WeakMap<SupabaseClient, string>()
 
+/** Client chưa đăng nhập. */
+export const localClient = () =>
+  createClient(env.url, env.anon, { auth: { persistSession: false, autoRefreshToken: false } })
+
 export async function anonClient(): Promise<{ db: SupabaseClient; uid: string }> {
-  const db = createClient(env.url, env.anon, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  })
+  const db = localClient()
   const { data, error } = await db.auth.signInAnonymously()
   if (error || !data.user) throw error ?? new Error('Không đăng nhập ẩn danh được')
   return { db, uid: data.user.id }
+}
+
+/** Tài khoản đã liên kết Google (giả lập bằng service role): được làm quản trò. */
+export async function hostClient(): Promise<{ db: SupabaseClient; uid: string }> {
+  const host = await anonClient()
+  const { error } = await serviceClient().auth.admin.updateUserById(host.uid, {
+    app_metadata: { provider: 'google', providers: ['google'] },
+  })
+  if (error) throw error
+  return host
 }
 
 /** Client service role của Supabase local — chỉ dùng trong test để kiểm tra ràng buộc DB. */

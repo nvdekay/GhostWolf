@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { anonClient, command, playerCommand, rpc, serviceClient } from './env'
+import { anonClient, hostClient, command, playerCommand, rpc, serviceClient } from './env'
 
 describe('remote hardening', () => {
   it('thiết bị mới giành quyền và lệnh từ phiên cũ bị từ chối', async () => {
-    const host = await anonClient()
+    const host = await hostClient()
     const player = await anonClient()
     const room = await rpc<{ id: string; code: string }>(host.db, 'create_room', {
       p_name: 'Device lease',
@@ -80,7 +80,7 @@ describe('remote hardening', () => {
   })
 
   it('phòng 30 người nhận đủ 30 tin đồng thời mà không tạo bản sao', async () => {
-    const host = await anonClient()
+    const host = await hostClient()
     const room = await rpc<{ id: string; code: string }>(host.db, 'create_room', {
       p_name: 'Load 30',
       p_options: { mode: 'remote' },
@@ -113,7 +113,7 @@ describe('remote hardening', () => {
   }, 60_000)
 
   it('cleanup xóa prompt/submission riêng của ván đã kết thúc quá hạn', async () => {
-    const host = await anonClient()
+    const host = await hostClient()
     const player = await anonClient()
     const service = serviceClient()
     const room = await rpc<{ id: string; code: string }>(host.db, 'create_room', {

@@ -1,7 +1,7 @@
 // Regression cho các lỗi tìm thấy trong audit (RT-01, SEC-01, SEC-02, …).
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { describe, expect, it } from 'vitest'
-import { anonClient, command, rpc, serviceClient } from './env'
+import { anonClient, hostClient, command, rpc, serviceClient } from './env'
 
 type Client = { db: SupabaseClient; uid: string }
 
@@ -33,7 +33,7 @@ async function liveGames(host: Client, roomId: string) {
 
 describe('RT-01: tạo ván đồng thời chỉ sinh một ván hiện hành', () => {
   it('nhiều game.ensure cùng lúc trả về cùng một ván', async () => {
-    const host = await anonClient()
+    const host = await hostClient()
     const room = await lockedRoom(host)
     const rs = await Promise.all(
       Array.from({ length: 8 }, () =>
@@ -49,7 +49,7 @@ describe('RT-01: tạo ván đồng thời chỉ sinh một ván hiện hành', 
   it('nhiều game.replay cùng lúc sau khi ván kết thúc chỉ tạo một ván mới', async () => {
     // Race không xảy ra mọi lần: lặp vài vòng để test ổn định khi chưa sửa.
     for (let round = 0; round < 4; round++) {
-      const host = await anonClient()
+      const host = await hostClient()
       const room = await lockedRoom(host)
       const gameId = (
         await command(host.db, { scope: 'room', roomId: room.id, command: { type: 'game.ensure' } })
@@ -88,7 +88,7 @@ describe('RT-01: tạo ván đồng thời chỉ sinh một ván hiện hành', 
 
 describe('SEC-02: người bị mời ra không tự vào lại được', () => {
   it('cùng JWT, phòng vẫn mở → bị từ chối; người tự rời vẫn vào lại được', async () => {
-    const host = await anonClient()
+    const host = await hostClient()
     const kicked = await anonClient()
     const leaver = await anonClient()
     const { data: room } = await rpc<{ id: string; code: string }>(host.db, 'create_room', {
@@ -119,7 +119,7 @@ describe('SEC-02: người bị mời ra không tự vào lại được', () =>
 
 describe('SEC-01: Edge Function từ chối số lượng phi lý trước khi vào engine', () => {
   it('deck.set / vote.tally với số cực lớn, số âm → 400, ván không đổi', async () => {
-    const host = await anonClient()
+    const host = await hostClient()
     const room = await lockedRoom(host)
     const gameId = (
       await command(host.db, { scope: 'room', roomId: room.id, command: { type: 'game.ensure' } })
@@ -149,8 +149,8 @@ describe('SEC-01: Edge Function từ chối số lượng phi lý trước khi v
 describe('DB-01: ràng buộc toàn vẹn (kể cả khi ghi bằng service role)', () => {
   it('current_game_id phải thuộc chính phòng; vai chỉ gán cho thành viên cùng phòng', async () => {
     const svc = serviceClient()
-    const a = await anonClient()
-    const b = await anonClient()
+    const a = await hostClient()
+    const b = await hostClient()
     const roomA = await lockedRoom(a, 'A')
     const roomB = await lockedRoom(b, 'B')
     const gameB = (
@@ -173,7 +173,7 @@ describe('DB-01: ràng buộc toàn vẹn (kể cả khi ghi bằng service role
 
   it('seat, number, revision phải hợp lệ', async () => {
     const svc = serviceClient()
-    const host = await anonClient()
+    const host = await hostClient()
     const room = await lockedRoom(host)
     const gid = (
       await command(host.db, { scope: 'room', roomId: room.id, command: { type: 'game.ensure' } })
@@ -189,7 +189,7 @@ describe('DB-01: ràng buộc toàn vẹn (kể cả khi ghi bằng service role
 
 describe('OPS-01: giới hạn nghiệp vụ và dọn dữ liệu', () => {
   it('phòng tối đa 30 người (thêm tay và tự vào)', async () => {
-    const host = await anonClient()
+    const host = await hostClient()
     const { data: room } = await rpc<{ id: string; code: string }>(host.db, 'create_room', {
       p_name: 'Đông',
       p_options: {},
@@ -208,7 +208,7 @@ describe('OPS-01: giới hạn nghiệp vụ và dọn dữ liệu', () => {
   })
 
   it('mỗi quản trò tối đa 10 phòng chưa đóng', async () => {
-    const host = await anonClient()
+    const host = await hostClient()
     const ids: string[] = []
     for (let i = 0; i < 10; i++) {
       const { data, error } = await rpc<{ id: string }>(host.db, 'create_room', {
@@ -225,7 +225,7 @@ describe('OPS-01: giới hạn nghiệp vụ và dọn dữ liệu', () => {
   })
 
   it('giới hạn tần suất lệnh trên một ván → 429', async () => {
-    const host = await anonClient()
+    const host = await hostClient()
     const room = await lockedRoom(host)
     const gameId = (
       await command(host.db, { scope: 'room', roomId: room.id, command: { type: 'game.ensure' } })
@@ -250,7 +250,7 @@ describe('OPS-01: giới hạn nghiệp vụ và dọn dữ liệu', () => {
 
   it('gw_cleanup chỉ xóa phòng đã đóng lâu; client không gọi được', async () => {
     const svc = serviceClient()
-    const host = await anonClient()
+    const host = await hostClient()
     const old = await lockedRoom(host, 'Cũ')
     const active = await lockedRoom(host, 'Đang chơi')
     await rpc(host.db, 'host_close', { p_room: old.id })
@@ -269,7 +269,7 @@ describe('OPS-01: giới hạn nghiệp vụ và dọn dữ liệu', () => {
 
 describe('RT-03: heartbeat presence xác thực server', () => {
   it('server tự suy ra host/member; người ngoài không ghi hay đọc được', async () => {
-    const host = await anonClient()
+    const host = await hostClient()
     const member = await anonClient()
     const outsider = await anonClient()
     const { data: room } = await rpc<{ id: string; code: string }>(host.db, 'create_room', {

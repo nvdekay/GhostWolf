@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { anonClient, rpc } from './env'
+import { anonClient, hostClient, rpc } from './env'
 
 let host: { db: SupabaseClient; uid: string }
 let player: { db: SupabaseClient; uid: string }
@@ -10,7 +10,7 @@ let room: { id: string; code: string }
 let memberId: string
 
 beforeAll(async () => {
-  host = await anonClient()
+  host = await hostClient()
   player = await anonClient()
   outsider = await anonClient()
   const created = await rpc<{ id: string; code: string }>(host.db, 'create_room', {

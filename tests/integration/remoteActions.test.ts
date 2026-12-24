@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { GameState } from '@engine'
-import { anonClient, command, playerCommand, rpc } from './env'
+import { anonClient, hostClient, command, playerCommand, rpc } from './env'
 
 interface Actor {
   db: SupabaseClient
@@ -29,7 +29,7 @@ const game = async (commandBody: Record<string, unknown>) => {
 }
 
 beforeAll(async () => {
-  host = await anonClient()
+  host = await hostClient()
   const created = await rpc<{ id: string; code: string }>(host.db, 'create_room', {
     p_name: 'Remote actions',
     p_options: { mode: 'remote', nightActionSeconds: 180 },
@@ -210,7 +210,7 @@ describe('remote night actions và RLS', () => {
 
 describe('remote timeout có audit', () => {
   it('không khóa khi còn thiếu và cho host bỏ lượt hộ có ghi nhận AFK', async () => {
-    const timeoutHost = await anonClient()
+    const timeoutHost = await hostClient()
     const created = await rpc<{ id: string; code: string }>(timeoutHost.db, 'create_room', {
       p_name: 'Remote timeout',
       p_options: { mode: 'remote' },

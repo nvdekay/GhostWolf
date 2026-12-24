@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { GameState } from '@engine'
-import { anonClient, command, rpc } from './env'
+import { anonClient, hostClient, command, rpc } from './env'
 
 type Client = { db: SupabaseClient; uid: string }
 
@@ -30,7 +30,7 @@ const game = (
   })
 
 beforeAll(async () => {
-  host = await anonClient()
+  host = await hostClient()
   players = await Promise.all(Array.from({ length: 5 }, () => anonClient()))
 })
 

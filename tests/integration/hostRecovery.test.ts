@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { anonClient, rpc } from './env'
+import { hostClient, rpc } from './env'
 
 describe('host recovery', () => {
   it('chuyển quyền bằng mã dùng một lần, xoay mã và thu hồi host cũ', async () => {
-    const oldHost = await anonClient()
-    const nextHost = await anonClient()
-    const member = await anonClient()
-    const outsider = await anonClient()
+    const oldHost = await hostClient()
+    const nextHost = await hostClient()
+    const member = await hostClient()
+    const outsider = await hostClient()
 
     const created = await rpc<{
       room: { id: string; code: string }
@@ -73,7 +73,7 @@ describe('host recovery', () => {
   })
 
   it('không cho client đọc bảng hash và cho host xoay mã', async () => {
-    const host = await anonClient()
+    const host = await hostClient()
     const created = await rpc<{
       room: { id: string }
       recovery_key: string

@@ -2,7 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Command, GameState } from '../../supabase/functions/_shared/engine/index.ts'
 import type { GameCommand } from '../../supabase/functions/_shared/commands.ts'
-import { anonClient, command, playerCommand, rpc } from '../integration/env.ts'
+import { hostClient, command, playerCommand, rpc } from '../integration/env.ts'
 import { chance, hostMove, type Rng } from './brain.ts'
 import { answer, joinBot, openPrompt, ready, type RemoteBot } from './remotePlayer.ts'
 
@@ -24,7 +24,7 @@ export class RemoteTable {
   }
 
   static async open(names: string[], options: Record<string, unknown> = {}): Promise<RemoteTable> {
-    const { db } = await anonClient()
+    const { db } = await hostClient()
     const room = await rpc<{ id: string; code: string }>(db, 'create_room', {
       p_name: 'Bàn bot',
       p_options: { mode: 'remote', ...options },

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { anonClient, rpc } from './env'
+import { anonClient, hostClient, rpc } from './env'
 
 interface Actor {
   db: SupabaseClient
@@ -16,7 +16,7 @@ let room: { id: string; code: string }
 let playerMember: string
 
 beforeAll(async () => {
-  host = await anonClient()
+  host = await hostClient()
   player = await anonClient()
   listener = await anonClient()
   outsider = await anonClient()
@@ -81,7 +81,7 @@ describe('voice signaling và RLS', () => {
   })
 
   it('giữ đúng giới hạn 16 người khi 17 participant join đồng thời', async () => {
-    const auditHost = await anonClient()
+    const auditHost = await hostClient()
     const auditRoom = (
       await rpc<{ id: string; code: string }>(auditHost.db, 'create_room', {
         p_name: 'Voice concurrent cap',
