@@ -1,6 +1,10 @@
+import { useState } from 'react'
 import { useNav } from '@/app/App'
+import { useSession } from '@/app/session'
 import { Icon, type IconName } from '@/components/Icon'
 import { Ornament, Paper, TopBar } from '@/components/ui'
+import { GoogleSheet } from '@/features/account/GoogleSheet'
+import { loginReturn } from '@/lib/loginReturn'
 import './setup.css'
 
 function RoleChoice({
@@ -35,6 +39,8 @@ function RoleChoice({
 
 export function ChooseScreen() {
   const nav = useNav()
+  const { account } = useSession()
+  const [login, setLogin] = useState(() => loginReturn.intent === 'create' && !!loginReturn.error)
   return (
     <Paper label="Chọn vai trò">
       <TopBar onBack={nav.home} backLabel="Về trang chủ" title="Ván mới" />
@@ -53,8 +59,8 @@ export function ChooseScreen() {
             icon="crown"
             title="Quản trò"
             desc="Tạo phòng, chọn bộ vai, chia vai ngẫu nhiên và điều hành từng đêm."
-            cta="Tạo phòng"
-            onPick={() => nav.go({ name: 'gmConfig' })}
+            cta={account ? 'Tạo phòng' : 'Đăng nhập Google'}
+            onPick={() => (account ? nav.go({ name: 'gmConfig' }) : setLogin(true))}
           />
           <RoleChoice
             icon="users"
@@ -65,6 +71,7 @@ export function ChooseScreen() {
           />
         </div>
       </main>
+      {login && <GoogleSheet intent="create" onClose={() => setLogin(false)} />}
     </Paper>
   )
 }

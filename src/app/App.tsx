@@ -63,7 +63,7 @@ function Splash({ title, sub, action }: { title: string; sub: string; action?: R
 }
 
 function Screens() {
-  const { userId, error, retry } = useSession()
+  const { userId, account, error, retry } = useSession()
   const [route, dispatch] = useReducer(navReducer, undefined, initialRoute)
 
   useEffect(() => {
@@ -82,7 +82,7 @@ function Screens() {
         }
       />
     )
-  if (!userId) return <Splash title="Đang kết nối…" sub="Đang chuẩn bị phiên chơi ẩn danh." />
+  if (!userId) return <Splash title="Đang kết nối…" sub="Đang chuẩn bị phiên chơi." />
 
   let screen: React.ReactNode
   switch (route.name) {
@@ -93,7 +93,8 @@ function Screens() {
       screen = <ChooseScreen />
       break
     case 'gmConfig':
-      screen = <ConfigScreen />
+      // Chỉ quản trò đã đăng nhập Google tạo được phòng; database cũng chặn.
+      screen = account ? <ConfigScreen /> : <ChooseScreen />
       break
     case 'join':
       screen = <JoinScreen initialCode={route.code} />
