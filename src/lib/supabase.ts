@@ -1,4 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+// Phải chạy trước createClient: gỡ lỗi OAuth khỏi URL trước khi supabase-js đọc.
+import './loginReturn'
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]'])
 
@@ -29,7 +31,12 @@ export const supabase: SupabaseClient = createClient(
   url ?? 'http://localhost:54321',
   key ?? 'missing',
   {
-    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'gw.auth' },
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      storageKey: 'gw.auth',
+      flowType: 'pkce',
+    },
     realtime: { params: { eventsPerSecond: 20 } },
   },
 )

@@ -1,5 +1,7 @@
 /* Điều hướng bằng useReducer. Phòng đang mở được nhớ trong localStorage để khôi phục sau refresh. */
 
+import { loginReturn } from '@/lib/loginReturn'
+
 export type Route =
   | { name: 'home' }
   | { name: 'choose' }
@@ -40,6 +42,9 @@ export function initialRoute(): Route {
         .slice(0, 6),
     }
   }
+  if (loginReturn.intent === 'create')
+    return loginReturn.error ? { name: 'choose' } : { name: 'gmConfig' }
+  if (loginReturn.intent) return { name: 'home' }
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Route | null
     if (
