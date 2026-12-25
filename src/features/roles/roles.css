@@ -618,3 +618,27 @@
   font-family: var(--font-heading);
   font-size: 20px;
 }
+
+@media (min-width: 1024px) {
+  .deck--side {
+    padding-bottom: 0;
+  }
+
+  .deck--side .deck__tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .deck--side .deck__tools > .btn {
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+
+  /* Nút đi tiếp luôn thấy được dù danh sách vai dài. */
+  .deck--side .deck__go {
+    position: sticky;
+    bottom: 0;
+    padding-bottom: 16px;
+    background: var(--surface);
+  }
+}
