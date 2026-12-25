@@ -15,6 +15,8 @@ import { ResultScreen } from '@/features/result/ResultScreen'
 import { RolesScreen } from '@/features/roles/RolesScreen'
 import { LobbyScreen } from '@/features/setup/LobbyScreen'
 import { HostContext, type HostApi, type HostView } from './context'
+// RoomMessage dùng khung của màn người chơi; máy quản trò có thể chưa từng nạp file này.
+import '@/features/join/join.css'
 
 export function RoomMessage({ title, sub }: { title: string; sub: string }) {
   const nav = useNav()
