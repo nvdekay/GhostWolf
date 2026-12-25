@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { eligibleVoters, voteCandidates, votingChief, type DayStep, type GameState } from '@engine'
 import { useFeedback } from '@/app/feedback'
 import { Icon } from '@/components/Icon'
+import { useIsDesktop } from '@/lib/media'
 import { cssVars } from '@/lib/css'
 import { play } from '@/lib/sound'
 import { useHost } from '@/features/host/context'
@@ -31,6 +32,8 @@ export function Timer({
 }) {
   const fb = useFeedback()
   const t = useTimer(gameId, day)
+  const desk = useIsDesktop()
+  const { room } = useHost()
   const warned = useRef(false)
   useEffect(() => {
     if (t.expired && !warned.current) {
@@ -81,7 +84,8 @@ export function Timer({
       {!readOnly && (
         <div className="timer-actions">
           <button
-            className="btn btn-ink btn-lg timer-actions__main"
+            // Màn rộng: nút nổi nhất là nút sang bước kế, ngay bên dưới.
+            className={`btn ${desk ? 'btn-secondary' : 'btn-ink'} btn-lg timer-actions__main`}
             onClick={t.running ? t.pause : t.start}
             disabled={t.left === 0}
           >
@@ -96,6 +100,9 @@ export function Timer({
             Đặt lại
           </button>
         </div>
+      )}
+      {!readOnly && room.options.mode === 'remote' && (
+        <p className="muted panel-note">Đồng hồ này chỉ chạy trên máy bạn, để bạn tự canh giờ.</p>
       )}
     </>
   )
