@@ -426,3 +426,19 @@ textarea.input {
   min-height: 50px;
   padding-left: 44px;
 }
+
+/* Màn rộng: chữ vàng đậm hơn một chút để đọc rõ trên nền giấy, nhất là nền đêm. */
+@media (min-width: 1024px) {
+  :root {
+    --gold-ink: #6f490d;
+  }
+
+  .app[data-night='true'] {
+    --gold-ink: #613d07;
+    --subtle: #54442f;
+  }
+
+  .btn-ghost:not(.btn-ghost--muted) {
+    color: var(--gold-ink);
+  }
+}
