@@ -23,7 +23,12 @@ export class RemoteTable {
     this.bots = bots
   }
 
-  static async open(names: string[], options: Record<string, unknown> = {}): Promise<RemoteTable> {
+  /** `names`: người chơi giả lập có máy riêng; `roomBots`: số bot quản trò thêm vào phòng. */
+  static async open(
+    names: string[],
+    options: Record<string, unknown> = {},
+    roomBots = 0,
+  ): Promise<RemoteTable> {
     const { db } = await hostClient()
     const room = await rpc<{ id: string; code: string }>(db, 'create_room', {
       p_name: 'Bàn bot',
@@ -35,6 +40,10 @@ export class RemoteTable {
       const bot = await joinBot(room.data.code, name)
       await ready(bot)
       bots.push(bot)
+    }
+    for (let i = 0; i < roomBots; i++) {
+      const added = await rpc(db, 'host_add_bot', { p_room: room.data.id })
+      if (added.error) throw new Error(added.error.message)
     }
     const locked = await rpc(db, 'host_lock', { p_room: room.data.id })
     if (locked.error) throw new Error(locked.error.message)
@@ -85,8 +94,8 @@ export class RemoteTable {
     }
   }
 
-  /** Ván đầu tiên hoặc ván chơi lại, tới hết bước mọi người xem vai và bắt đầu Đêm 1. */
-  async start(counts: Record<string, number>) {
+  /** `accept`: chia lại tới khi vai rơi đúng người cần cho kịch bản. Ván đầu tiên hoặc chơi lại, tới hết bước mọi người xem vai và bắt đầu Đêm 1. */
+  async start(counts: Record<string, number>, accept: (state: GameState) => boolean = () => true) {
     const res = await command(this.host, {
       scope: 'room',
       roomId: this.roomId,
@@ -96,7 +105,8 @@ export class RemoteTable {
     this.gameId = res.data.gameId
     this.revision = res.data.revision
     await this.must({ type: 'deck.set', counts })
-    await this.must({ type: 'deal' })
+    do await this.must({ type: 'deal' })
+    while (!accept(await this.state()))
     await this.must({ type: 'send' })
     for (const bot of this.bots) {
       const ack = await playerCommand(bot.db, {
