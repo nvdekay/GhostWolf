@@ -5,7 +5,7 @@ import { Icon } from '@/components/Icon'
 import { Dialog } from '@/components/overlay'
 import { BottomBar, Paper, Stepper, TopBar } from '@/components/ui'
 import { cssVars } from '@/lib/css'
-import { prefersReducedMotion } from '@/lib/media'
+import { prefersReducedMotion, useIsDesktop } from '@/lib/media'
 import { useHost, useStepper } from '@/features/host/context'
 import { viewOf } from '@/features/roles/roles'
 import './assign.css'
@@ -30,6 +30,7 @@ export function AssignScreen() {
   const fb = useFeedback()
   const { snap, run, setView, startDeal, room } = useHost()
   const stepper = useStepper()
+  const desk = useIsDesktop()
   const state = snap.secrets
   const [hide, setHide] = useState(false)
   const [animating, setAnimating] = useState(false)
@@ -237,7 +238,10 @@ export function AssignScreen() {
                   </span>
                 )}
                 {stage === 'sent' && !o.device && !seen && (
-                  <button className="btn btn-ink" onClick={() => startDeal([o.id], 'assign')}>
+                  <button
+                    className={`btn ${desk ? 'btn-secondary' : 'btn-ink'}`}
+                    onClick={() => startDeal([o.id], 'assign')}
+                  >
                     <Icon name="eye" />
                     Xem trên máy này
                   </button>

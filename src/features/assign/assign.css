@@ -402,3 +402,20 @@
   font-size: 15px;
   text-align: center;
 }
+
+/* Hai cột khi hàng ngắn; có người xem vai trên máy quản trò thì hàng cần thêm chỗ cho nút. */
+@media (min-width: 1024px) {
+  .assign__list:not(:has(.btn)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+  }
+
+  .assign__list:not(:has(.btn)) .assign__row {
+    flex-wrap: nowrap;
+  }
+
+  .assign__list:not(:has(.btn)) .assign__status {
+    min-width: 0;
+  }
+}
