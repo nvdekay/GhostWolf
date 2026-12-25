@@ -13,6 +13,9 @@ phòng khi tất cả người dùng thiết bị đã ready.
 Một tài khoản chỉ có một tab điều khiển. Tab/thiết bị mở sau sẽ giành quyền; tab cũ chuyển sang
 thông báo an toàn và không thể gửi lệnh.
 
+Thiếu người thì quản trò bấm **Thêm bot** ở phòng chờ. Cần ít nhất 4 người chơi tính cả bot, chưa kể
+quản trò; bot dùng chung giới hạn 30 người của phòng.
+
 ## Trong ván
 
 1. Trong lobby, mọi người có thể bấm **Tham gia voice** để nghe. Mic mặc định tắt; bấm **Bật
@@ -45,6 +48,18 @@ Chat của phòng đã đóng được xóa theo lịch retention 30 ngày.
 Voice dùng WebRTC P2P và không ghi âm. Database chỉ giữ session/signaling ngắn hạn; mỗi kênh tối
 đa 16 người voice đồng thời. Mic luôn bắt đầu ở trạng thái tắt và trình duyệt chỉ xin quyền khi
 người dùng chủ động bật mic.
+
+## Bot lấp chỗ trống
+
+Bot là một `room_members` có `bot = true`, không có tài khoản nên không máy nào đọc hay gửi thay nó.
+Khi quản trò **Khóa lượt**, `game-command` tính lựa chọn cho các bot chưa có hành động
+(`_shared/bots.ts`) rồi áp dụng cùng lựa chọn của người thật; còn người thật chưa gửi thì vẫn phải chờ.
+
+- Bot chỉ được đưa prompt và Sổ riêng của chính nó, không bao giờ nhận `GameState`.
+- Sói bot theo mục tiêu của Sói thật để không làm hòa phiếu. Tiên tri bot bầu Sói mình đã soi ra. Còn
+  lại chọn ngẫu nhiên, không hại đồng đội hay người yêu.
+- Lượt đêm chỉ có bot thì nút khóa mở sau 4–9 giây, để cả phòng không đoán được vai đó là bot.
+- Bot không chat, không vào voice và không tính vào số lượt vào phòng ở trang quản trị.
 
 ## Chơi thử với bot (chỉ local)
 
