@@ -121,7 +121,7 @@ export function ResultView({
         </div>
       </section>
 
-      <section className="result__section">
+      <section className="result__section result__section--log">
         <h2 className="result__h2">Diễn biến chính</h2>
         <ol className="result__events">
           {pub.log.map((e, i) => (

@@ -216,3 +216,26 @@
   justify-content: center;
   gap: 10px;
 }
+
+/* Màn rộng, có chat: diễn biến bên trái, chat bên phải. */
+@media (min-width: 1024px) {
+  .result:has(> .remote-chat) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .result:has(> .remote-chat) > * {
+    grid-column: 1 / -1;
+  }
+
+  .result:has(> .remote-chat) > .result__section--log {
+    grid-column: 1;
+    grid-row: 3 / span 2;
+  }
+
+  .result:has(> .remote-chat) > .remote-chat {
+    grid-column: 2;
+    margin-top: 0;
+  }
+}
