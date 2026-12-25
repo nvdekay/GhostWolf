@@ -20,6 +20,11 @@ export function useIsDesktop(): boolean {
   return useMediaQuery('(min-width: 1024px)')
 }
 
+/** Màn đủ rộng để vòng ghế chứa tới 14 người mà không chồng nhau. */
+export function useIsWide(): boolean {
+  return useMediaQuery('(min-width: 1280px)')
+}
+
 export function prefersReducedMotion(): boolean {
   return matches('(prefers-reduced-motion: reduce)')
 }

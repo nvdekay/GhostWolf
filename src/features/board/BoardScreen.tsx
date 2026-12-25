@@ -12,7 +12,7 @@ import { Icon } from '@/components/Icon'
 import { Dialog, Sheet } from '@/components/overlay'
 import { Paper } from '@/components/ui'
 import { cx } from '@/lib/css'
-import { useIsDesktop } from '@/lib/media'
+import { useIsDesktop, useIsWide } from '@/lib/media'
 import { useHost } from '@/features/host/context'
 import { HowToSheet } from '@/features/home/HowToSheet'
 import { RoleDetailSheet } from '@/features/roles/RoleSheets'
@@ -53,6 +53,7 @@ export function BoardScreen() {
   const nav = useNav()
   const fb = useFeedback()
   const desk = useIsDesktop()
+  const wide = useIsWide()
   const { snap, room, game, run, setView, startDeal } = useHost()
   const s = snap.secrets
   const [shared, setSharedState] = useState(() => (game ? readShared(game.id) : false))
@@ -120,13 +121,13 @@ export function BoardScreen() {
   const humanPrompts = phasePrompts.filter((prompt) => !isBot(prompt.member_id))
   const botCount = phasePrompts.length - humanPrompts.length
   const remoteMissing = humanPrompts.filter((prompt) => prompt.status !== 'submitted')
-
   // Bước không chờ ai và không có đồng hồ thì khỏi hiện dòng "0/0 đã gửi".
   const showProgress =
     room.options.mode === 'remote' &&
     !shared &&
     !!snap.remotePhase &&
     (phasePrompts.length > 0 || !!snap.remotePhase.deadline || snap.remotePhase.required_count > 0)
+
   const togglePick = (id: string) => {
     const max = nm?.pickMax ?? 0
     setUiState((u) => {
@@ -356,7 +357,8 @@ export function BoardScreen() {
 
       <div className="board">
         <section aria-label="Người chơi" className="board__ring">
-          {desk ? (
+          {/* Đông quá thì ghế trên vòng tròn đè nhau: chuyển sang lưới như trên điện thoại. */}
+          {desk && seats.length <= (wide ? 14 : 10) ? (
             <div className="ring-wrap">
               <div className="ring">
                 <div className="ring__circle ring__circle--outer" />
