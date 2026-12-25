@@ -18,6 +18,7 @@ import { ResultView } from '@/features/result/ResultScreen'
 import { roleView } from '@/features/roles/roles'
 import { RemoteChat } from '@/features/remote/RemoteChat'
 import { RemotePlayerGame } from '@/features/remote/RemotePlayerGame'
+import { SupportButton } from '@/features/support/SupportSheet'
 import { claimPlayerSession, playerSessionId, sendPlayerCommand } from '@/services/player'
 import { HoldToReveal } from './HoldToReveal'
 import './join.css'
@@ -176,10 +177,13 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
         pub={pub}
         highlight={me.id}
         actions={
-          <button className="btn btn-secondary" onClick={nav.home}>
-            <Icon name="home" />
-            Về trang chủ
-          </button>
+          <>
+            <button className="btn btn-secondary" onClick={nav.home}>
+              <Icon name="home" />
+              Về trang chủ
+            </button>
+            <SupportButton roomId={room.id} />
+          </>
         }
       >
         {remote && (
@@ -372,6 +376,9 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
         </div>
       )}
       {body}
+      <div className="support-foot">
+        <SupportButton roomId={room.id} />
+      </div>
       {confirmLeave && (
         <Dialog
           title="Rời phòng?"
