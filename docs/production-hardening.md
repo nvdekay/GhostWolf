@@ -72,7 +72,8 @@ Ba Edge Function `game-command`, `player-command` và `voice-ice` ghi log JSON �
 - Cảnh báo thêm: prompt hết hạn tăng đột biến, `afk_total` tăng nhanh, hoặc takeover thiết bị bất thường.
 
 `host_games` đếm ván theo quản trò (tính khi sang Đêm 2 hoặc có phe thắng sớm hơn), chỉ để lấy số
-liệu cho gói trả phí, chưa chặn gì. Xem tổng hợp theo tuần, không có email hay mã người dùng:
+liệu cho gói trả phí, chưa chặn gì. Xem ở `admin-hub` → GhostWolf → Mức sử dụng, hoặc bằng lệnh sau
+(không có email hay mã người dùng):
 
 ```bash
 supabase db query --linked "select jsonb_pretty(public.admin_host_usage(8))"
