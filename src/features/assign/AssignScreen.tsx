@@ -72,7 +72,9 @@ export function AssignScreen() {
           roleId: undefined,
         }))
   const n = rows.length
-  const viewed = rows.filter((r) => viewedAt.get(r.id)).length
+  const bots = new Set(members.filter((m) => m.bot).map((m) => m.id))
+  const hasSeen = (id: string) => bots.has(id) || !!viewedAt.get(id)
+  const viewed = rows.filter((r) => hasSeen(r.id)).length
   const offline = rows.filter((r) => !r.device).length
   const uniqueDeck = [...new Set(deck)]
   const wheelItems = uniqueDeck.length
@@ -210,7 +212,7 @@ export function AssignScreen() {
               stage === 'shuffling' && deck.length ? deck[(i * 3 + tick) % deck.length] : o.roleId
             const hidden = (hide || stage === 'shuffling') && !!rid
             const v = rid ? viewOf(rid, state.customRoles) : null
-            const seen = !!viewedAt.get(o.id)
+            const seen = hasSeen(o.id)
             return (
               <li key={o.id} className="assign__row" data-shuffling={stage === 'shuffling'}>
                 <span className="assign__seat tabular">{o.seat}</span>
