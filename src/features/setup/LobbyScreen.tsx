@@ -268,6 +268,11 @@ export function LobbyScreen() {
               </p>
             </div>
           )}
+          {open && !remote && (
+            <p className="lobby__note">
+              Thiếu người và muốn thêm bot? Tạo phòng ở chế độ “Chơi từ xa”.
+            </p>
+          )}
           {open && (
             <div className="field lobby__manual">
               <label htmlFor="mname">Thêm người không dùng điện thoại</label>

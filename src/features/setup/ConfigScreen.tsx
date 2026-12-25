@@ -52,7 +52,7 @@ export function ConfigScreen() {
                 [
                   'remote',
                   'Chơi từ xa',
-                  'Mỗi người có thể ở một nơi khác nhau và dùng thiết bị riêng để chat, hành động ban đêm và bỏ phiếu trong phòng online.',
+                  'Mỗi người có thể ở một nơi khác nhau và dùng thiết bị riêng để chat, hành động ban đêm và bỏ phiếu trong phòng online. Thiếu người thì thêm được bot.',
                 ],
               ] as const
             ).map(([mode, title, sub]) => (
