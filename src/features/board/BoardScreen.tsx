@@ -121,6 +121,12 @@ export function BoardScreen() {
   const botCount = phasePrompts.length - humanPrompts.length
   const remoteMissing = humanPrompts.filter((prompt) => prompt.status !== 'submitted')
 
+  // Bước không chờ ai và không có đồng hồ thì khỏi hiện dòng "0/0 đã gửi".
+  const showProgress =
+    room.options.mode === 'remote' &&
+    !shared &&
+    !!snap.remotePhase &&
+    (phasePrompts.length > 0 || !!snap.remotePhase.deadline || snap.remotePhase.required_count > 0)
   const togglePick = (id: string) => {
     const max = nm?.pickMax ?? 0
     setUiState((u) => {
@@ -375,13 +381,15 @@ export function BoardScreen() {
         </section>
 
         <section aria-label="Điều hành" className="board__panel">
-          {room.options.mode === 'remote' && snap.remotePhase && !shared && (
+          {showProgress && snap.remotePhase && (
             <div className="effect-note remote-progress" role="status">
               <Icon name="users" size={18} />
               <span>
-                {humanPrompts.length > 0 || botCount === 0
-                  ? `Remote · ${humanPrompts.length - remoteMissing.length}/${humanPrompts.length} đã gửi`
-                  : 'Remote'}
+                {phasePrompts.length === 0 && snap.remotePhase.deadline
+                  ? 'Đồng hồ trên máy người chơi'
+                  : humanPrompts.length > 0 || botCount === 0
+                    ? `Remote · ${humanPrompts.length - remoteMissing.length}/${humanPrompts.length} đã gửi`
+                    : 'Remote'}
                 {botCount > 0 && ` · ${botCount} bot tự chọn khi khóa lượt`}
               </span>
               {remoteMissing[0] && (
