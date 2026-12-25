@@ -13,6 +13,7 @@ import { HomeScreen } from '@/features/home/HomeScreen'
 import { FeedbackProvider } from './feedback'
 import { initialRoute, navReducer, type NavAction, type Route } from './nav'
 import { SessionProvider, useSession } from './session'
+import { StatusBanner } from './StatusBanner'
 
 const ChooseScreen = lazy(() =>
   import('@/features/setup/ChooseScreen').then((module) => ({ default: module.ChooseScreen })),
@@ -111,6 +112,7 @@ function Screens() {
   }
   return (
     <NavContext.Provider value={dispatch}>
+      <StatusBanner />
       <Suspense fallback={<Splash title="Đang mở…" sub="Đang tải màn hình cần thiết." />}>
         {screen}
       </Suspense>
