@@ -11,6 +11,7 @@ import { useHost } from '@/features/host/context'
 import { RemoteChat } from '@/features/remote/RemoteChat'
 import { SupportButton } from '@/features/support/SupportSheet'
 import { roleView, viewOf } from '@/features/roles/roles'
+import { ShareResult } from './ShareResult'
 import './result.css'
 
 const TEAM_ICON: Record<WinnerTeam, IconName> = {
@@ -70,6 +71,9 @@ export function ResultView({
               : 'Bạn không thuộc phe chiến thắng.'}
           </p>
         )}
+        <div className="result__spread">
+          <ShareResult pub={pub} me={highlight} />
+        </div>
       </div>
 
       <section className="result__section">
