@@ -5,6 +5,7 @@ import { useSession } from '@/app/session'
 import { Dialog } from '@/components/overlay'
 import { loginReturn } from '@/lib/loginReturn'
 import { deleteAccount, logout } from '@/services/account'
+import { SupportButton } from '@/features/support/SupportSheet'
 import { GoogleSheet } from './GoogleSheet'
 import './account.css'
 
@@ -44,6 +45,7 @@ export function AccountBar() {
             Đăng nhập Google
           </button>
         )}
+        <SupportButton />
         <a className="link-btn" href="/privacy.html" target="_blank" rel="noreferrer">
           Quyền riêng tư
         </a>
