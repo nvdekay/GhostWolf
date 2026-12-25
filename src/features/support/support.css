@@ -1,0 +1,24 @@
+.support {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.support__note {
+  font-size: 14px;
+}
+
+.support__err {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  color: var(--danger);
+}
+
+.support-foot {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 16px;
+  font-size: 14px;
+}
