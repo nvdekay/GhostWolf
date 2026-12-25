@@ -22,6 +22,7 @@ import { SupportForm } from '@/features/support/SupportSheet'
 import { EffectDialog, EndDialog, MenuSheet, PlayerSheet } from './BoardSheets'
 import { DayPanel, Timer, type VoteDraft } from './DayPanel'
 import { nightMarks, nightModel, type NightUi, type Primary } from './model'
+import { LockButton } from './LockButton'
 import { NightPanel } from './NightPanel'
 import { Seats, type SeatModel } from './Seats'
 import './board.css'
@@ -111,13 +112,14 @@ export function BoardScreen() {
     room.options.mode === 'remote' &&
     !!effect &&
     !!s.players.find((p) => p.id === effect.playerId)?.device
-  const remoteMissing =
+  const isBot = (id: string) => !!snap.members.find((member) => member.id === id)?.bot
+  const phasePrompts =
     room.options.mode === 'remote' && snap.remotePhase
-      ? snap.prompts.filter(
-          (prompt) =>
-            prompt.phase_sequence === snap.remotePhase!.sequence && prompt.status !== 'submitted',
-        )
+      ? snap.prompts.filter((prompt) => prompt.phase_sequence === snap.remotePhase!.sequence)
       : []
+  const humanPrompts = phasePrompts.filter((prompt) => !isBot(prompt.member_id))
+  const botCount = phasePrompts.length - humanPrompts.length
+  const remoteMissing = humanPrompts.filter((prompt) => prompt.status !== 'submitted')
 
   const togglePick = (id: string) => {
     const max = nm?.pickMax ?? 0
@@ -377,7 +379,10 @@ export function BoardScreen() {
             <div className="effect-note remote-progress" role="status">
               <Icon name="users" size={18} />
               <span>
-                Remote · {snap.remotePhase.submitted_count}/{snap.remotePhase.required_count} đã gửi
+                {humanPrompts.length > 0 || botCount === 0
+                  ? `Remote · ${humanPrompts.length - remoteMissing.length}/${humanPrompts.length} đã gửi`
+                  : 'Remote'}
+                {botCount > 0 && ` · ${botCount} bot tự chọn khi khóa lượt`}
               </span>
               {remoteMissing[0] && (
                 <button
@@ -414,13 +419,13 @@ export function BoardScreen() {
                 snap.remotePhase.kind,
               ) &&
                 snap.remotePhase.required_count > 0 && (
-                  <button
-                    className="btn btn-ink"
+                  <LockButton
+                    key={snap.remotePhase.sequence}
+                    // Lượt đêm chỉ có bot mà khóa ngay thì cả phòng đoán được vai đó là bot.
+                    think={night && humanPrompts.length === 0 && botCount > 0}
                     disabled={busy || remoteMissing.length > 0}
-                    onClick={() => void exec({ type: 'remote.lock' })}
-                  >
-                    Khóa lượt và áp dụng
-                  </button>
+                    onLock={() => void exec({ type: 'remote.lock' })}
+                  />
                 )}
             </div>
           )}
@@ -428,7 +433,9 @@ export function BoardScreen() {
             <div className="effect-note" role="status">
               <Icon name="alert" size={18} />
               {remoteEffect
-                ? `Chờ ${s.players.find((p) => p.id === effect.playerId)?.name} chọn trên máy của họ, rồi khóa lượt.`
+                ? isBot(effect.playerId)
+                  ? 'Bot tự chọn. Khóa lượt để tiếp tục.'
+                  : `Chờ ${s.players.find((p) => p.id === effect.playerId)?.name} chọn trên máy của họ, rồi khóa lượt.`
                 : 'Còn hiệu ứng cần xử lý trước khi tiếp tục.'}
             </div>
           )}
