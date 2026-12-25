@@ -88,7 +88,7 @@ export function RemoteChat({
     <section className="remote-chat" aria-label={channel === 'wolves' ? 'Chat Bầy Sói' : 'Chat'}>
       <div className="remote-chat__head">
         <h2>
-          {channel === 'wolves' ? 'Bầy Sói' : channel === 'lobby' ? 'Chat phòng chờ' : 'Thảo luận'}
+          {channel === 'wolves' ? 'Bầy Sói' : channel === 'lobby' ? 'Chat phòng chờ' : 'Trò chuyện'}
         </h2>
         {messages.length >= limit && (
           <button className="btn btn-ghost" onClick={() => setLimit((n) => n + 50)}>
