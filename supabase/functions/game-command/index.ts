@@ -17,6 +17,7 @@ import {
   type RemoteSubmission,
   type RoomOptions,
 } from '../_shared/remote.ts'
+import { botSubmissions, type BotKnowledge, type BotPrompt } from '../_shared/bots.ts'
 import {
   applyCommand,
   assignmentRows,
@@ -146,6 +147,52 @@ async function loadCustomRoles(db: SupabaseClient, ownerId: string): Promise<Rol
     wakes: r.wakes,
     note: 'Vai do nhóm tạo. Quản trò xử lý kỹ năng thủ công.',
   }))
+}
+
+interface PromptRow {
+  id: string
+  member_id: string
+  kind: string
+  payload: BotPrompt['payload']
+}
+
+/**
+ * Lựa chọn của bot cho các prompt chưa ai trả lời; còn người thật chưa gửi thì từ chối.
+ * Bot chỉ được đưa prompt và Sổ riêng của chính nó.
+ */
+async function answerForBots(
+  db: SupabaseClient,
+  gameId: string,
+  missing: PromptRow[],
+  submitted: RemoteSubmission[],
+): Promise<RemoteSubmission[]> {
+  const memberIds = missing.map((prompt) => prompt.member_id)
+  const bots = await must<{ id: string }[]>(
+    db.from('room_members').select('id').in('id', memberIds).eq('bot', true),
+    'Không đọc được danh sách bot',
+  )
+  if (bots.length < missing.length)
+    throw new HttpError(
+      409,
+      'WAITING_ACTORS',
+      'Còn người chưa gửi. Hãy chờ hoặc ghi nhận bỏ lượt hộ trước khi khóa.',
+    )
+  const knowledge = await must<
+    { member_id: string; kind: string; payload: BotKnowledge['payload'] }[]
+  >(
+    db
+      .from('private_knowledge')
+      .select('member_id,kind,payload')
+      .eq('game_id', gameId)
+      .in('member_id', memberIds),
+    'Không đọc được Sổ riêng của bot',
+  )
+  return botSubmissions(
+    missing.map((row) => ({ memberId: row.member_id, kind: row.kind, payload: row.payload })),
+    submitted,
+    knowledge.map((row) => ({ memberId: row.member_id, kind: row.kind, payload: row.payload })),
+    cryptoRandomInt,
+  )
 }
 
 async function createGameRow(
@@ -315,10 +362,10 @@ async function gameCommand(
         'Không tìm thấy lượt remote',
       )
       if (phase.status !== 'open') throw new HttpError(409, 'PHASE_LOCKED', 'Lượt đã khóa.')
-      const prompts = await must<{ id: string; member_id: string }[]>(
+      const prompts = await must<PromptRow[]>(
         db
           .from('game_prompts')
-          .select('id,member_id')
+          .select('id,member_id,kind,payload')
           .eq('game_id', game.id)
           .eq('phase_sequence', phase.sequence),
         'Không đọc được prompt',
@@ -336,12 +383,18 @@ async function gameCommand(
           )
         : []
       const submissions = rows.map((row) => ({ memberId: row.member_id, payload: row.payload }))
-      if (rows.length < prompts.length)
-        throw new HttpError(
-          409,
-          'WAITING_ACTORS',
-          'Còn người chưa gửi. Hãy chờ hoặc ghi nhận bỏ lượt hộ trước khi khóa.',
-        )
+      const answered = new Set(rows.map((row) => row.prompt_id))
+      const missing = prompts.filter((prompt) => !answered.has(prompt.id))
+      if (missing.length) {
+        submissions.push(...(await answerForBots(db, game.id, missing, submissions)))
+        // Ghi đủ số như khi người thật gửi, để không ai suy ra lượt này là của bot.
+        const { error } = await db
+          .from('remote_phases')
+          .update({ submitted_count: prompts.length })
+          .eq('game_id', game.id)
+          .eq('sequence', phase.sequence)
+        if (error) throw new HttpError(500, 'DB_ERROR', error.message)
+      }
       const actions =
         phase.kind === 'day_voting'
           ? [aggregateRemoteVote(base, submissions)]
