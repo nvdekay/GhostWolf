@@ -148,6 +148,7 @@ export function MenuSheet({
   name,
   onLog,
   onHowto,
+  onSupport,
   onHome,
   onEnd,
   onReset,
@@ -156,6 +157,7 @@ export function MenuSheet({
   name: string
   onLog: () => void
   onHowto: () => void
+  onSupport: () => void
   onHome: () => void
   onEnd: () => void
   onReset: () => void
@@ -163,7 +165,7 @@ export function MenuSheet({
 }) {
   const soundOn = useSoundOn()
   const items: {
-    icon: 'volume' | 'volumeOff' | 'list' | 'info' | 'home' | 'check' | 'users'
+    icon: 'volume' | 'volumeOff' | 'list' | 'info' | 'home' | 'check' | 'users' | 'pencil'
     label: string
     on: () => void
   }[] = [
@@ -175,6 +177,7 @@ export function MenuSheet({
       on: toggleSound,
     },
     { icon: 'users', label: 'Xem phòng và mã phòng', on: onLobby },
+    { icon: 'pencil', label: 'Góp ý, báo lỗi', on: onSupport },
     { icon: 'home', label: 'Về trang chủ (ván vẫn được lưu)', on: onHome },
     { icon: 'check', label: 'Kết thúc ván', on: onEnd },
   ]

@@ -18,6 +18,7 @@ import { HowToSheet } from '@/features/home/HowToSheet'
 import { RoleDetailSheet } from '@/features/roles/RoleSheets'
 import { RemoteChat } from '@/features/remote/RemoteChat'
 import { viewOf } from '@/features/roles/roles'
+import { SupportForm } from '@/features/support/SupportSheet'
 import { EffectDialog, EndDialog, MenuSheet, PlayerSheet } from './BoardSheets'
 import { DayPanel, Timer, type VoteDraft } from './DayPanel'
 import { nightMarks, nightModel, type NightUi, type Primary } from './model'
@@ -30,6 +31,7 @@ type SheetState =
   | { type: 'role'; id: string }
   | { type: 'menu' }
   | { type: 'howto' }
+  | { type: 'support' }
   | null
 type DialogState =
   | { type: 'kill'; id: string; cause: 'vote' | 'gm'; reason?: string }
@@ -521,6 +523,9 @@ export function BoardScreen() {
           )}
           {sheet.type === 'role' && <RoleDetailSheet view={viewOf(sheet.id, s.customRoles)} />}
           {sheet.type === 'howto' && <HowToSheet />}
+          {sheet.type === 'support' && (
+            <SupportForm roomId={room.id} onDone={() => setSheet(null)} />
+          )}
           {sheet.type === 'menu' && (
             <MenuSheet
               name={s.name}
@@ -529,6 +534,7 @@ export function BoardScreen() {
                 setLogOpen(true)
               }}
               onHowto={() => setSheet({ type: 'howto' })}
+              onSupport={() => setSheet({ type: 'support' })}
               onLobby={() => setView('lobby')}
               onHome={() => {
                 nav.home()
