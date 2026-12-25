@@ -81,8 +81,19 @@ test('remote full flow: role → night → discussion → private vote → resul
       player.page.getByRole('heading', { name: 'Phe Dân làng chiến thắng' }),
     ).toBeVisible()
   await expect(villagers[1]!.page.getByText('Bí mật của Sói sau trận mới được mở')).toBeVisible()
+  // Ảnh khoe kết quả: vẽ ngay trên máy, tải về được.
+  await wolf.page.getByRole('button', { name: 'Khoe kết quả' }).click()
+  const share = wolf.page.getByRole('dialog', { name: 'Khoe kết quả' })
+  await expect(share.getByRole('img', { name: 'Đêm nay tôi là Ma sói' })).toBeVisible()
+  const download = wolf.page.waitForEvent('download')
+  await share.getByRole('link', { name: 'Tải ảnh' }).click()
+  expect((await download).suggestedFilename()).toBe('ghostwolf.png')
+  await share.getByRole('button', { name: 'Đóng' }).click()
   const afterGameChat = victim.page.getByRole('region', { name: 'Chat', exact: true })
   await afterGameChat.getByLabel('Tin nhắn').fill('Người chết chat lại sau trận')
   await afterGameChat.getByRole('button', { name: 'Gửi', exact: true }).click()
   await expect(host.getByText('Người chết chat lại sau trận')).toBeVisible()
+
+  await alive[0]!.page.getByRole('button', { name: 'Tự tổ chức ván của bạn' }).click()
+  await expect(alive[0]!.page.getByRole('button', { name: /Quản trò/ })).toBeVisible()
 })
