@@ -74,3 +74,15 @@
   opacity: 0.6;
   cursor: default;
 }
+
+@media (min-width: 1024px) {
+  .account__links {
+    column-gap: 14px;
+  }
+
+  .account__links .link-btn {
+    padding-inline: 0;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
