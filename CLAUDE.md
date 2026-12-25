@@ -79,7 +79,7 @@ There is no router library: `src/app/nav.ts` is a reducer that saves the open ro
 - Postgres grants `execute` to `public` on new functions by default, so revoke it explicitly and grant only the intended role.
 - RPCs raise domain errors through `gw_error`, which puts the code in the error `detail`; clients and functions read `error.details`.
 - Some limits exist in both SQL and TypeScript, e.g. `gw_max_members()` and `MAX_PLAYERS`. Change them together.
-- The `admin_*` functions (`20261029020000_admin_console.sql`, `20261224000000_host_games.sql`, `20261225000000_admin_hosts_feedback.sql`) are called by the separate `admin-hub` project with the service-role key; signature changes must be coordinated there.
+- The `admin_*` functions (`20261029020000_admin_console.sql`, `20261224000000_host_games.sql`, `20261225000000_admin_hosts_feedback.sql`, `20261225010000_host_bans.sql`, `20261225020000_app_status.sql`) are called by the separate `admin-hub` project with the service-role key; signature changes must be coordinated there.
 
 ## Further docs
 
