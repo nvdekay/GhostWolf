@@ -37,6 +37,7 @@ export function ResultView({
   actions?: React.ReactNode
   children?: React.ReactNode
 }) {
+  const nav = useNav()
   const r = pub.result
   if (!r) return null
   const alive = pub.players.filter((p) => p.alive).length
@@ -73,6 +74,12 @@ export function ResultView({
         )}
         <div className="result__spread">
           <ShareResult pub={pub} me={highlight} />
+          {highlight && (
+            <button className="btn btn-secondary btn-lg" onClick={() => nav.go({ name: 'choose' })}>
+              <Icon name="moon" />
+              Tự tổ chức ván của bạn
+            </button>
+          )}
         </div>
       </div>
 
