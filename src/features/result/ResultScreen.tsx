@@ -9,6 +9,7 @@ import { refreshRoom } from '@/realtime/roomStore'
 import { sendRoomCommand } from '@/services/game'
 import { useHost } from '@/features/host/context'
 import { RemoteChat } from '@/features/remote/RemoteChat'
+import { SupportButton } from '@/features/support/SupportSheet'
 import { roleView, viewOf } from '@/features/roles/roles'
 import './result.css'
 
@@ -171,6 +172,7 @@ export function ResultScreen() {
             <Icon name="home" />
             Về trang chủ
           </button>
+          <SupportButton roomId={room.id} />
         </>
       }
     >
