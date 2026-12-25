@@ -43,6 +43,7 @@ export function Seats({ seats, ring }: { seats: SeatModel[]; ring: boolean }) {
                 : undefined
             }
             onClick={p.onTap}
+            title={p.marks || undefined}
             aria-label={p.ariaLabel}
             aria-pressed={p.picked}
           >
