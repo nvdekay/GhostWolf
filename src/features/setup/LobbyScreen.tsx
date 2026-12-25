@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { MIN_PLAYERS } from '@engine'
+import { MAX_PLAYERS, MIN_PLAYERS } from '@engine'
 import { useNav } from '@/app/App'
 import { useFeedback } from '@/app/feedback'
 import { Icon } from '@/components/Icon'
@@ -9,6 +9,7 @@ import { copyText, inviteUrl } from '@/lib/clipboard'
 import { refreshRoom } from '@/realtime/roomStore'
 import { sendRoomCommand } from '@/services/game'
 import {
+  addBot,
   addMember,
   closeRoom,
   hostRecoveryKey,
@@ -194,7 +195,12 @@ export function LobbyScreen() {
                     <span className="lobby__who">
                       <span className="lobby__name">{p.name}</span>
                       <span className="lobby__device">
-                        {p.device ? (
+                        {p.bot ? (
+                          <>
+                            <Icon name="sparkles" size={15} />
+                            Bot · luôn sẵn sàng
+                          </>
+                        ) : p.device ? (
                           <>
                             <span className="lobby__online" data-on={online} aria-hidden="true" />
                             {online ? 'Đang online' : 'Mất kết nối'}
@@ -206,7 +212,7 @@ export function LobbyScreen() {
                           </>
                         )}
                       </span>
-                      {remote && p.device && (
+                      {remote && p.device && !p.bot && (
                         <span className="lobby__device">
                           {p.ready ? 'Đã sẵn sàng' : 'Chưa sẵn sàng'}
                         </span>
@@ -240,6 +246,27 @@ export function LobbyScreen() {
                 .map((m) => m.name)
                 .join(', ')}
             </p>
+          )}
+          {open && remote && (
+            <div className="lobby__bots">
+              <button
+                className="btn btn-secondary"
+                disabled={busy || n >= MAX_PLAYERS}
+                onClick={() =>
+                  guard(async () => {
+                    const bot = await addBot(room.id)
+                    fb.toast(`Đã thêm ${bot.name}`)
+                  })
+                }
+              >
+                <Icon name="plus" />
+                Thêm bot
+              </button>
+              <p className="lobby__note">
+                Thiếu người thì thêm bot. Bot tự hành động ban đêm và bỏ phiếu, chỉ biết vai của
+                mình, không chat.
+              </p>
+            </div>
           )}
           {open && (
             <div className="field lobby__manual">

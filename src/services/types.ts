@@ -23,6 +23,8 @@ export interface MemberRow {
   name: string
   seat: number
   device: boolean
+  /** Bot do quản trò thêm để lấp chỗ trống (chỉ phòng từ xa). */
+  bot: boolean
   status: MemberStatus
   ready: boolean
   ready_at: string | null

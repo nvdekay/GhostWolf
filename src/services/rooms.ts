@@ -49,6 +49,7 @@ export const joinRoom = (code: string, name: string) =>
 export const leaveRoom = (roomId: string) => call<void>('leave_room', { p_room: roomId })
 export const addMember = (roomId: string, name: string) =>
   call<MemberRow>('host_add_member', { p_room: roomId, p_name: name })
+export const addBot = (roomId: string) => call<MemberRow>('host_add_bot', { p_room: roomId })
 export const kickMember = (memberId: string) => call<void>('host_kick', { p_member: memberId })
 export const lockRoom = (roomId: string) => call<RoomRow>('host_lock', { p_room: roomId })
 export const unlockRoom = (roomId: string) => call<RoomRow>('host_unlock', { p_room: roomId })

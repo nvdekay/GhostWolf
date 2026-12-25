@@ -319,6 +319,17 @@
   color: var(--muted);
 }
 
+.lobby__bots {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.lobby__bots > .btn {
+  flex: none;
+}
+
 .lobby__manual {
   margin-top: 6px;
 }
