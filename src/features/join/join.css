@@ -14,7 +14,6 @@
   .join {
     flex: none;
     max-width: 600px;
-    min-height: min(720px, calc(100dvh - 96px));
     margin: auto;
     padding: 32px 40px 36px;
     background: var(--surface);
@@ -319,4 +318,55 @@
 
 .join__alive[data-alive='false'] > .dot {
   background: var(--danger-line);
+}
+
+/* Hai nhóm nội dung của màn chơi: chỉ thành cột trên màn rộng, điện thoại vẫn xếp dọc như cũ. */
+.play__main,
+.play__side,
+.play__more {
+  display: contents;
+}
+
+@media (min-width: 1024px) {
+  .play:has(.play__side:not(:empty)) {
+    width: calc(100% - 64px);
+    max-width: 1240px;
+    margin-block: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 20px 32px;
+  }
+
+  .play:has(.play__side:not(:empty)) > .join__bar {
+    grid-column: 1 / -1;
+  }
+
+  .play:has(.play__side:not(:empty)) > :is(.play__main, .play__side, .play__more) {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .play:has(.play__side:not(:empty)) > .play__side {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+
+  .play__side > .remote-chat {
+    margin-top: 0;
+  }
+
+  .play .join__phase {
+    padding-block: 24px;
+  }
+
+  .play .join__phase > h1 {
+    font-size: 44px;
+  }
+
+  .play .remote-prompt__targets {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
 }

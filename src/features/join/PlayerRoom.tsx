@@ -209,36 +209,36 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
   } else if (!sent || !role) {
     const locked = room.status === 'locked'
     body = (
-      <main className="join">
+      <main className="join play">
         {header(`${room.name} · ${room.code}`)}
-        <div className="join__waiting">
-          <div className="moon-ring">
-            <Crescent size={60} />
+        <div className="play__main">
+          <div className="join__waiting">
+            <div className="moon-ring">
+              <Crescent size={60} />
+            </div>
+            <h1 aria-live="polite">
+              {sent ? 'Đang nhận vai…' : locked ? 'Phòng đã chốt' : 'Đã vào phòng'}
+            </h1>
+            <p className="muted pretty">
+              {locked
+                ? 'Quản trò đang chọn bộ vai. Vai sẽ hiện ra ngay trên máy bạn khi được gửi.'
+                : 'Chờ quản trò chốt phòng. Giữ màn hình này mở.'}
+            </p>
           </div>
-          <h1 aria-live="polite">
-            {sent ? 'Đang nhận vai…' : locked ? 'Phòng đã chốt' : 'Đã vào phòng'}
-          </h1>
-          <p className="muted pretty">
-            {locked
-              ? 'Quản trò đang chọn bộ vai. Vai sẽ hiện ra ngay trên máy bạn khi được gửi.'
-              : 'Chờ quản trò chốt phòng. Giữ màn hình này mở.'}
-          </p>
-        </div>
-        <section className="join__room">
-          <h2>Trong phòng · {others.length + 1} người</h2>
-          <ul className="pills">
-            <li className="pill pill--me">
-              {me.seat}. {me.name} · Bạn
-            </li>
-            {others.map((o) => (
-              <li key={o.id} className="pill">
-                {o.seat}. {o.name}
+          <section className="join__room">
+            <h2>Trong phòng · {others.length + 1} người</h2>
+            <ul className="pills">
+              <li className="pill pill--me">
+                {me.seat}. {me.name} · Bạn
               </li>
-            ))}
-          </ul>
-        </section>
-        {remote && room.status === 'open' && (
-          <>
+              {others.map((o) => (
+                <li key={o.id} className="pill">
+                  {o.seat}. {o.name}
+                </li>
+              ))}
+            </ul>
+          </section>
+          {remote && room.status === 'open' && (
             <button
               className="btn btn-ink btn-lg btn-block"
               disabled={busy}
@@ -259,9 +259,13 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
             >
               {me.ready ? 'Hủy sẵn sàng' : 'Sẵn sàng'}
             </button>
+          )}
+        </div>
+        <div className="play__side">
+          {remote && room.status === 'open' && (
             <RemoteChat roomId={room.id} channel="lobby" members={snap.members} canSend />
-          </>
-        )}
+          )}
+        </div>
       </main>
     )
   } else if (!a!.viewed_at) {

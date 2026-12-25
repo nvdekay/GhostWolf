@@ -200,7 +200,7 @@ export function RemotePlayerGame({
     game.status === 'ended' || (phase?.kind === 'day_discussion' && (myPublic?.alive ?? false))
 
   return (
-    <main className="join remote-game">
+    <main className="join play remote-game">
       <div className="join__bar join__bar--split">
         <span className="muted join__meta">
           {room.name} · {me.name}
@@ -212,106 +212,112 @@ export function RemotePlayerGame({
           </button>
         </div>
       </div>
-      <div className="join__phase" data-night={night}>
-        <span className="gold-text">
-          <Icon name={night ? 'moon' : 'sun'} size={28} />
-        </span>
-        <h1 aria-live="polite">
-          {!phase
-            ? 'Đang đồng bộ lượt…'
-            : pub.dayStep === 'after' && phase.kind === 'vote_result'
-              ? 'Ngày đã khép lại'
-              : (PHASE_LABEL[phase.kind] ?? phase.kind)}
-        </h1>
-        <p className="muted">
-          {night ? 'Đêm' : 'Ngày'} {pub.day}
-        </p>
-        <Deadline
-          value={phase?.deadline ?? null}
-          tick={phase?.kind === 'day_discussion' || phase?.kind === 'day_voting'}
-        />
-      </div>
-      <div className="join__alive" data-alive={myPublic?.alive ?? true}>
-        <span className="dot" />
-        {myPublic?.alive === false ? 'Bạn đã bị loại · chỉ được theo dõi' : 'Bạn đang còn sống'}
-        {myPublic?.chief && ' · Trưởng làng'}
-        {myPublic?.alive && !myPublic.canVote && ' · không còn quyền bỏ phiếu'}
-      </div>
-      {prompt ? (
-        <PromptCard room={room} game={game} prompt={prompt} snap={snap} />
-      ) : phase?.kind === 'night_action' ? (
-        <div className="remote-game__waiting">
-          <Icon name="lock" size={28} />
-          <p>Hãy chờ trong im lặng. Nếu đến lượt, hành động bí mật sẽ xuất hiện tại đây.</p>
+      <div className="play__main">
+        <div className="join__phase" data-night={night}>
+          <span className="gold-text">
+            <Icon name={night ? 'moon' : 'sun'} size={28} />
+          </span>
+          <h1 aria-live="polite">
+            {!phase
+              ? 'Đang đồng bộ lượt…'
+              : pub.dayStep === 'after' && phase.kind === 'vote_result'
+                ? 'Ngày đã khép lại'
+                : (PHASE_LABEL[phase.kind] ?? phase.kind)}
+          </h1>
+          <p className="muted">
+            {night ? 'Đêm' : 'Ngày'} {pub.day}
+          </p>
+          <Deadline
+            value={phase?.deadline ?? null}
+            tick={phase?.kind === 'day_discussion' || phase?.kind === 'day_voting'}
+          />
         </div>
-      ) : null}
-      {prompt?.kind === 'wolf' && (
-        <RemoteChat
-          roomId={room.id}
-          gameId={game.id}
-          channel="wolves"
-          members={snap.members}
-          canSend
-        />
-      )}
-      {phase?.kind === 'day_discussion' && (
-        <RemoteChat
-          roomId={room.id}
-          gameId={game.id}
-          channel="public"
-          members={snap.members}
-          canSend={canPublicChat}
-        />
-      )}
-      {phase?.kind === 'vote_result' && game.public_state.voteResult && (
-        <section className="remote-notebook" aria-label="Kết quả bỏ phiếu">
-          <h2>Kết quả bỏ phiếu</h2>
-          <ul>
-            {Object.entries(game.public_state.voteResult.tally).map(([memberId, count]) => (
-              <li key={memberId}>
-                {snap.members.find((member) => member.id === memberId)?.name ?? 'Người chơi'}:{' '}
-                {count} phiếu
-                <span
-                  className="vote-bar"
-                  aria-hidden="true"
-                  style={cssVars({ '--pct': `${(count / pub.voteResult!.max) * 100}%` })}
-                />
-              </li>
-            ))}
-            <li>Phiếu trắng: {game.public_state.voteResult.abstain}</li>
-          </ul>
-        </section>
-      )}
-      {news.length > 0 && (
-        <section className="remote-notebook" aria-label="Tin trong làng">
-          <h2>Tin trong làng</h2>
-          <ul>
-            {news.map((entry, i) => (
-              <li key={pub.log.length - i}>
-                <span className="muted">{entry.tag}:</span> {entry.text}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <HoldToReveal role={role} />
-      {snap.knowledge.length > 0 && (
-        <section className="remote-notebook">
-          <h2>Sổ riêng</h2>
-          <ul>
-            {snap.knowledge.map((item) => (
-              <li key={item.id}>
-                Ngày {item.day}: {String(item.payload.summary ?? item.kind)}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {snap.notices.map((item) => (
-        <div className="note-box" role="status" key={item.id}>
-          {String(item.payload.summary ?? item.kind)}
+        <div className="join__alive" data-alive={myPublic?.alive ?? true}>
+          <span className="dot" />
+          {myPublic?.alive === false ? 'Bạn đã bị loại · chỉ được theo dõi' : 'Bạn đang còn sống'}
+          {myPublic?.chief && ' · Trưởng làng'}
+          {myPublic?.alive && !myPublic.canVote && ' · không còn quyền bỏ phiếu'}
         </div>
-      ))}
+        {prompt ? (
+          <PromptCard room={room} game={game} prompt={prompt} snap={snap} />
+        ) : phase?.kind === 'night_action' ? (
+          <div className="remote-game__waiting">
+            <Icon name="lock" size={28} />
+            <p>Hãy chờ trong im lặng. Nếu đến lượt, hành động bí mật sẽ xuất hiện tại đây.</p>
+          </div>
+        ) : null}
+      </div>
+      <div className="play__side">
+        {prompt?.kind === 'wolf' && (
+          <RemoteChat
+            roomId={room.id}
+            gameId={game.id}
+            channel="wolves"
+            members={snap.members}
+            canSend
+          />
+        )}
+        {phase?.kind === 'day_discussion' && (
+          <RemoteChat
+            roomId={room.id}
+            gameId={game.id}
+            channel="public"
+            members={snap.members}
+            canSend={canPublicChat}
+          />
+        )}
+        {phase?.kind === 'vote_result' && game.public_state.voteResult && (
+          <section className="remote-notebook" aria-label="Kết quả bỏ phiếu">
+            <h2>Kết quả bỏ phiếu</h2>
+            <ul>
+              {Object.entries(game.public_state.voteResult.tally).map(([memberId, count]) => (
+                <li key={memberId}>
+                  {snap.members.find((member) => member.id === memberId)?.name ?? 'Người chơi'}:{' '}
+                  {count} phiếu
+                  <span
+                    className="vote-bar"
+                    aria-hidden="true"
+                    style={cssVars({ '--pct': `${(count / pub.voteResult!.max) * 100}%` })}
+                  />
+                </li>
+              ))}
+              <li>Phiếu trắng: {game.public_state.voteResult.abstain}</li>
+            </ul>
+          </section>
+        )}
+        {news.length > 0 && (
+          <section className="remote-notebook" aria-label="Tin trong làng">
+            <h2>Tin trong làng</h2>
+            <ul>
+              {news.map((entry, i) => (
+                <li key={pub.log.length - i}>
+                  <span className="muted">{entry.tag}:</span> {entry.text}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+      <div className="play__more">
+        <HoldToReveal role={role} />
+        {snap.knowledge.length > 0 && (
+          <section className="remote-notebook">
+            <h2>Sổ riêng</h2>
+            <ul>
+              {snap.knowledge.map((item) => (
+                <li key={item.id}>
+                  Ngày {item.day}: {String(item.payload.summary ?? item.kind)}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {snap.notices.map((item) => (
+          <div className="note-box" role="status" key={item.id}>
+            {String(item.payload.summary ?? item.kind)}
+          </div>
+        ))}
+      </div>
     </main>
   )
 }
