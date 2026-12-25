@@ -144,6 +144,10 @@ Rollback phải giữ nguyên nguyên tắc **forward-only**:
 
 ## 6. Runbook remote
 
+Trước khi bảo trì hoặc khi có sự cố, mở `admin-hub` → GhostWolf → Thông báo: đăng thông báo cho mọi
+người đang mở game, hoặc tạm ngừng tạo phòng (phòng đang mở vẫn chơi). Game đọc lại trạng thái mỗi
+phút.
+
 - Người chơi báo “thiết bị khác đang điều khiển”: xác nhận họ vừa mở tab/thiết bị mới; tải lại
   đúng thiết bị muốn dùng. Không sửa trực tiếp `session_id`.
 - Prompt kẹt: host dùng “Bỏ lượt hộ …”; thao tác tăng `afk_count` và tạo `moderation_events`.
