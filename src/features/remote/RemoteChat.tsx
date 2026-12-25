@@ -52,6 +52,10 @@ export function RemoteChat({
         { event: '*', schema: 'public', table: 'chat_messages', filter: `room_id=eq.${roomId}` },
         () => void load(),
       )
+      // Như roomStore: tin gửi trước khi server đăng ký xong postgres_changes không được đẩy về.
+      .on('system', {}, (p: { extension?: string; status?: string }) => {
+        if (p.extension === 'postgres_changes' && p.status === 'ok') void load()
+      })
       .subscribe((status) => status === 'SUBSCRIBED' && void load())
     void load()
     return () => {
