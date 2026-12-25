@@ -112,7 +112,7 @@ function VoteStep({
   setDraft: (d: VoteDraft) => void
   onEliminate: (id: string, reason?: string) => void
 }) {
-  const { run } = useHost()
+  const { run, room } = useHost()
   const [reason, setReason] = useState('')
   const d = s.dayState!
   const result = d.result
@@ -135,8 +135,9 @@ function VoteStep({
       {!result && (
         <>
           <p className="muted panel-note">
-            Đếm tay rồi nhập số phiếu cho từng người (mỗi người có quyền bầu một phiếu). Có thể chạm
-            tên trên sơ đồ để cộng nhanh 1 phiếu.
+            {room.options.mode === 'remote'
+              ? 'Người chơi tự bỏ phiếu trên máy của họ. Đủ phiếu thì bấm “Khóa lượt và áp dụng”; chỉ nhập tay bên dưới khi có người không bỏ phiếu được.'
+              : 'Đếm tay rồi nhập số phiếu cho từng người (mỗi người có quyền bầu một phiếu). Có thể chạm tên trên sơ đồ để cộng nhanh 1 phiếu.'}
           </p>
           {noVoteRight.length > 0 && (
             <p className="muted panel-note">
