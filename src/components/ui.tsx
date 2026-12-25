@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { cssVars, cx } from '@/lib/css'
 import type { TeamKey, RoleView } from '@/features/roles/roles'
 import { Icon, type IconName } from './Icon'
+import { WOLF_EYES, WOLF_HEAD } from './wolfHead'
 
 /** Tờ giấy da chứa một màn hình. */
 export function Paper({
@@ -91,15 +92,11 @@ export function WolfEmblem({ size, className }: { size: number; className?: stri
         stroke="currentColor"
         strokeWidth="1"
         strokeLinejoin="round"
-        d="M32 17 L36.5 16.5 L45 4 L47.5 19 L51 23 L57 28 L52 30.5 L57.5 36 L51.5 37 L54 42 L47 42 L42 48 L37.5 53 L34.5 58 L32 59.5 L29.5 58 L26.5 53 L22 48 L17 42 L10 42 L12.5 37 L6.5 36 L12 30.5 L7 28 L13 23 L16.5 19 L19 4 L27.5 16.5Z"
+        d={WOLF_HEAD}
       />
       <g stroke="var(--paper)" strokeLinecap="round" strokeLinejoin="round">
         <path strokeWidth="1" d="M40.5 15.5l3.2-7.5.9 9.5M23.5 15.5l-3.2-7.5-.9 9.5" />
-        <path
-          fill="var(--paper)"
-          strokeWidth=".6"
-          d="M35.5 31.5c2-2.4 5-3.2 8-2.6-1.8 2.6-4.8 3.6-8 2.6zM28.5 31.5c-2-2.4-5-3.2-8-2.6 1.8 2.6 4.8 3.6 8 2.6z"
-        />
+        <path fill="var(--paper)" strokeWidth=".6" d={WOLF_EYES} />
         <path strokeWidth=".8" d="M32 21v6M29 22.5l1.2 4M35 22.5l-1.2 4M30 35l.6 13M34 35l-.6 13" />
         <path
           strokeWidth=".7"
