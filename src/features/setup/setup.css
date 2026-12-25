@@ -435,3 +435,47 @@
   display: grid;
   gap: 0.75rem;
 }
+
+/* Khung mã hẹp hơn bản một cột: ô mã co theo khung, nút không bị ngắt chữ. */
+@media (min-width: 1024px) {
+  .lobby__code .code-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .lobby__code .code-grid__cell {
+    min-width: 0;
+    font-size: 40px;
+  }
+
+  .lobby__code-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .lobby__code-actions > .btn {
+    padding-inline: 8px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .lobby__code-actions > .btn:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Cả ô là vùng bấm nên nút tròn chỉ cần nhỏ. */
+  .config__mode-option input {
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    margin: 0 4px;
+    flex: none;
+    accent-color: var(--gold);
+  }
+
+  /* Ghi chú nằm ngay dưới phần giới thiệu, không trôi theo chiều cao của form. */
+  .config {
+    grid-template-rows: auto 1fr;
+  }
+}
