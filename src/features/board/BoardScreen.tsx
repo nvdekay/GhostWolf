@@ -252,7 +252,12 @@ export function BoardScreen() {
     <>
       {primary && (
         <button
-          className={cx('btn btn-ink btn-lg btn-block', cls)}
+          // Đang chờ người chơi gửi thì nút chính là "Khóa lượt"; quản trò nhập tay là phương án phụ.
+          className={cx(
+            'btn btn-lg btn-block',
+            desk && phasePrompts.length > 0 ? 'btn-secondary' : 'btn-ink',
+            cls,
+          )}
           onClick={() => void fire(primary!)}
           disabled={primary.disabled || busy}
         >
