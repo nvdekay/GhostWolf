@@ -23,9 +23,14 @@ deno check supabase/functions/game-command/index.ts supabase/functions/player-co
 
 npm run build && npm run test:bundle   # entry chunk must stay ≤ 500 kB; keep routes lazy in src/app/App.tsx
 npm run db:reset                       # re-apply all migrations locally
+
+# Manual play against the local backend
+npm run dev:host                       # browser signed in as a fake host, no Google setup needed (npm run dev must be running; uses Edge unless PW_CHANNEL is set)
+npm run bots                           # 5 scripted players finish a remote game and print its log; BOT_SEED=n reuses their choices
+npm run bots -- ABC234 8               # 8 scripted players join your open remote room
 ```
 
-- Integration **and** E2E tests both need `db:start` and `functions:serve` running. They refuse non-local URLs (`tests/local-guard.ts`); don't bypass this with `ALLOW_REMOTE_TESTS=1` unless asked.
+- Integration tests, E2E tests and `npm run bots` all need `db:start` and `functions:serve` running. They refuse non-local URLs (`tests/local-guard.ts`); don't bypass this with `ALLOW_REMOTE_TESTS=1` unless asked.
 - `compatibility.spec.ts` runs only in the `android-chromium` and `ios-webkit` projects; every other spec runs only in `desktop-chromium`.
 - Pushing to `main` deploys the frontend to production through Vercel. Backend deploys (`supabase db push`, `functions deploy`, `config push`) are manual; see README "Triển khai". Order: migrations, functions, then frontend.
 
@@ -36,6 +41,8 @@ The server is authoritative. The browser reads Postgres through RLS and Realtime
 ### Accounts
 
 Everyone starts as an anonymous Supabase user (`src/app/session.tsx`). Hosting requires Google: `create_room` and `recover_room_host` call `gw_require_host_account()`, which reads `auth.users.raw_app_meta_data`; the UI gate is only cosmetic. `linkIdentity` upgrades the anonymous user in place, so `userId` and owned rows are kept. Tests get a host with `hostClient()` (`tests/integration/env.ts`) or `signInHost(page)` (`tests/e2e/helpers.ts`), never through the real Google page.
+
+`gw_require_host_account()` also rejects banned hosts (`ACCOUNT_LOCKED`). Maintenance mode blocks new rooms with a trigger (`MAINTENANCE`). Operators set both, plus the notice shown by `src/app/StatusBanner.tsx`, from `admin-hub`.
 
 ### Host command path
 
@@ -59,6 +66,10 @@ Rule changes must keep `docs/ruleset.md`, the role text in `catalog.ts` and the 
 2. Players submit through `src/services/player.ts` → `player-command`, which calls RPCs with the player's own JWT (never service role). Submissions are stored and do not run the engine.
 3. The host's `remote.lock` makes `game-command` aggregate the submissions into ordinary engine commands (`aggregateRemoteAction`, `aggregateRemoteVote`).
 
+Room bots fill empty seats in remote rooms. A bot is a `room_members` row with `bot = true` and no `user_id`, added by `host_add_bot`. On `remote.lock`, `game-command` fills in the bots' missing submissions through `_shared/bots.ts`; a human who has not submitted still blocks the lock (`WAITING_ACTORS`). Give bots only their own prompt and private knowledge, never `GameState`, and never reveal that a night turn belongs to a bot. These are unrelated to `tests/bots/`, whose scripted players are real anonymous users used for testing.
+
+Auto-host rooms (`docs/bot-host.md`) have no moderator: `rooms.host_id` is null and `owner_id` is the creator, who plays like everyone else and must never pass `is_game_host`. Exactly one of the two is set (`rooms_one_authority`), so compare `host_id` with NULL in mind. Players' browsers poll the `advance` scope of `game-command` (`useDirector`); `game-command/auto.ts` lets the pure `_shared/director.ts` decide whether to wait, reopen or move on, and commits each phase once with a deterministic command id. Night deadlines and counts stay in `remote_phase_secrets`, and `advance` returns a constant `retryMs` at night, so timing cannot reveal bots or dead roles. Solo practice (`rooms.practice`) works for anonymous users. New rooms need `app_status.auto_host_enabled`, which is off by default and turned on locally by `supabase/seed.sql`.
+
 Each remote player has one controlling device: `claim_player_session` takes over, and commands from the old session are rejected. Voice is P2P WebRTC (`VoiceRoom.tsx`), with signaling through `voice_sessions` / `voice_signals` and ICE config from `voice-ice`.
 
 ### Client state
@@ -79,7 +90,7 @@ There is no router library: `src/app/nav.ts` is a reducer that saves the open ro
 - Postgres grants `execute` to `public` on new functions by default, so revoke it explicitly and grant only the intended role.
 - RPCs raise domain errors through `gw_error`, which puts the code in the error `detail`; clients and functions read `error.details`.
 - Some limits exist in both SQL and TypeScript, e.g. `gw_max_members()` and `MAX_PLAYERS`. Change them together.
-- The `admin_*` functions (`20261029020000_admin_console.sql`, `20261224000000_host_games.sql`, `20261225000000_admin_hosts_feedback.sql`, `20261225010000_host_bans.sql`, `20261225020000_app_status.sql`) are called by the separate `admin-hub` project with the service-role key; signature changes must be coordinated there.
+- The `admin_*` functions (`20261029020000_admin_console.sql`, `20261224000000_host_games.sql`, `20261225000000_admin_hosts_feedback.sql`, `20261225010000_host_bans.sql`, `20261225020000_app_status.sql`) are called by the separate `admin-hub` project with the service-role key; signature changes must be coordinated there. `20261227000000_room_owner.sql` and `20261226000000_room_bots.sql` patch existing functions in place (bot counts, owner checks), so read their current definition from the database, not from the migration that created them.
 
 ## Further docs
 
