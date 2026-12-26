@@ -1,4 +1,5 @@
 /* Một bàn từ xa hoàn chỉnh: quản trò + các bot, chơi hết ván qua Edge Function và Postgres. */
+import { setTimeout as sleep } from 'node:timers/promises'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Command, GameState } from '../../supabase/functions/_shared/engine/index.ts'
 import type { GameCommand } from '../../supabase/functions/_shared/commands.ts'
@@ -50,7 +51,7 @@ export class RemoteTable {
     return new RemoteTable(db, room.data.id, room.data.code, bots)
   }
 
-  async send(body: GameCommand, commandId?: string) {
+  async send(body: GameCommand, commandId?: string): Promise<Awaited<ReturnType<typeof command>>> {
     const res = await command(this.host, {
       scope: 'game',
       gameId: this.gameId,
@@ -58,6 +59,11 @@ export class RemoteTable {
       command: body,
       ...(commandId ? { commandId } : {}),
     })
+    // Bot chơi nhanh hơn người nên có thể chạm giới hạn 60 lệnh/10 giây của mỗi ván: đợi rồi gửi lại.
+    if (res.error?.code === 'RATE_LIMITED') {
+      await sleep(2_000)
+      return this.send(body, commandId)
+    }
     if (res.data) this.revision = Math.max(this.revision, res.data.revision)
     return res
   }
