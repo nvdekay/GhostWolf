@@ -29,11 +29,14 @@ const TEAM_ICON: Record<WinnerTeam, IconName> = {
 export function ResultView({
   pub,
   highlight,
+  next,
   actions,
   children,
 }: {
   pub: PublicState
   highlight?: string
+  /** Nút mở ván kế tiếp ngay dưới kết quả, thay cho lời mời tự tổ chức. */
+  next?: React.ReactNode
   actions?: React.ReactNode
   children?: React.ReactNode
 }) {
@@ -73,8 +76,9 @@ export function ResultView({
           </p>
         )}
         <div className="result__spread">
+          {next}
           <ShareResult pub={pub} me={highlight} />
-          {highlight && (
+          {highlight && !next && (
             <button className="btn btn-secondary btn-lg" onClick={() => nav.go({ name: 'choose' })}>
               <Icon name="moon" />
               Tự tổ chức ván của bạn
