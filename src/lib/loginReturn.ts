@@ -2,7 +2,7 @@
  * Đăng nhập Google rời khỏi trang rồi quay lại: nhớ người dùng đang định làm gì, và đọc lỗi Google
  * hoặc Supabase gắn trên URL. Chạy một lần khi tải trang.
  */
-export type LoginIntent = 'create' | 'recover' | 'home'
+export type LoginIntent = 'create' | 'auto' | 'recover' | 'home'
 
 const KEY = 'gw.login'
 

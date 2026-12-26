@@ -1,0 +1,111 @@
+.practice {
+  display: grid;
+  gap: 20px;
+}
+
+.shuffle {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 320px;
+  justify-content: center;
+  text-align: center;
+}
+
+.shuffle__cards {
+  height: 120px;
+  margin-bottom: 12px;
+  position: relative;
+  width: 84px;
+}
+
+.shuffle__cards span {
+  animation: shuffle-card 1.2s ease-in-out infinite;
+  background: var(--ink);
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  inset: 0;
+  position: absolute;
+}
+
+.shuffle__cards span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.shuffle__cards span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes shuffle-card {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateX(46px) rotate(10deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shuffle__cards span {
+    animation: none;
+  }
+}
+
+.role-deck {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.role-deck li {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  min-height: 48px;
+}
+
+.deck__name {
+  flex: 1;
+}
+
+.deck__count {
+  min-width: 2ch;
+  text-align: center;
+}
+
+.deck__actions,
+.auto-lobby__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.deck__actions > .btn,
+.auto-lobby__tools > .btn {
+  flex: 1 1 auto;
+}
+
+.auto-lobby__hint {
+  text-align: center;
+}
+
+.narrator {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  line-height: 1.35;
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Phòng đông thì danh sách rất dài: nút chính luôn nằm trong tầm mắt. */
+.auto-lobby__cta {
+  bottom: calc(12px + var(--safe-bottom));
+  box-shadow: 0 0 0 8px var(--surface);
+  position: sticky;
+  z-index: 2;
+}

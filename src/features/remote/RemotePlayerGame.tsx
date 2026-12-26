@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useFeedback } from '@/app/feedback'
 import { Icon } from '@/components/Icon'
 import { SoundToggle } from '@/components/SoundToggle'
+import { narrate } from '@/features/auto/narration'
+import { NewPractice } from '@/features/auto/AutoResultActions'
 import { HoldToReveal } from '@/features/join/HoldToReveal'
 import type { RoleView } from '@/features/roles/roles'
 import { cssVars } from '@/lib/css'
+import { serverNow } from '@/lib/serverClock'
 import { play } from '@/lib/sound'
 import type { RoomSnapshot } from '@/realtime/roomStore'
 import { sendPlayerCommand } from '@/services/player'
 import type { GamePromptRow, GameRow, MemberRow, RoomRow } from '@/services/types'
 import { RemoteChat } from './RemoteChat'
+import '@/features/auto/auto.css'
 import './remote.css'
 
 const PHASE_LABEL: Record<string, string> = {
@@ -26,10 +30,10 @@ const PHASE_LABEL: Record<string, string> = {
 
 /** `tick`: kêu 10 giây cuối — chỉ cho đồng hồ công khai, không cho lượt bí mật. */
 function Deadline({ value, tick = false }: { value: string | null; tick?: boolean }) {
-  const [now, setNow] = useState(() => Date.now())
+  const [now, setNow] = useState(serverNow)
   useEffect(() => {
     if (!value) return
-    const id = setInterval(() => setNow(Date.now()), 1000)
+    const id = setInterval(() => setNow(serverNow()), 1000)
     return () => clearInterval(id)
   }, [value])
   const left = value ? Math.max(0, Math.ceil((new Date(value).getTime() - now) / 1000)) : 0
@@ -49,11 +53,13 @@ function PromptCard({
   game,
   prompt,
   snap,
+  nudge,
 }: {
   room: RoomRow
   game: GameRow
   prompt: GamePromptRow
   snap: RoomSnapshot & { refresh: () => Promise<void> }
+  nudge: () => void
 }) {
   const fb = useFeedback()
   const submitted = snap.submissions.find((row) => row.prompt_id === prompt.id)
@@ -103,14 +109,30 @@ function PromptCard({
                   : { targets },
             },
       )
+      nudge()
       await snap.refresh()
-      fb.toast(submitted ? 'Đã cập nhật lựa chọn' : 'Server đã nhận hành động')
+      if (!room.owner_id) fb.toast(submitted ? 'Đã cập nhật lựa chọn' : 'Server đã nhận hành động')
     } catch (error) {
       fb.error(error)
     } finally {
       setBusy(false)
     }
   }
+
+  // Quản trò tự động không chờ ai: gần hết giờ mà đã chọn nhưng quên bấm gửi thì gửi giúp.
+  const autoSubmit = useRef(() => {})
+  useEffect(() => {
+    autoSubmit.current = () => {
+      const chosen = targets.length > 0 || heal
+      if (room.owner_id && chosen && valid && !submitted && !busy) void submit()
+    }
+  })
+  useEffect(() => {
+    if (!prompt.deadline) return
+    const left = new Date(prompt.deadline).getTime() - serverNow() - 2_000
+    const timer = setTimeout(() => autoSubmit.current(), Math.max(0, left))
+    return () => clearTimeout(timer)
+  }, [prompt.id, prompt.deadline])
 
   return (
     <section className="remote-prompt" aria-label="Hành động bí mật">
@@ -167,9 +189,65 @@ function PromptCard({
           ? 'Đang gửi tới server'
           : submitted
             ? `Đã ghi nhận · lần ${submitted.revision}`
-            : 'Chưa gửi'}
+            : room.owner_id && prompt.deadline && targets.length > 0
+              ? 'Hết giờ sẽ tự gửi lựa chọn này'
+              : 'Chưa gửi'}
       </p>
     </section>
+  )
+}
+
+/** Bước không cần chọn gì: bấm khi đã đọc xong hoặc bàn xong. */
+function ContinueCard({
+  room,
+  game,
+  prompt,
+  snap,
+  nudge,
+}: {
+  room: RoomRow
+  game: GameRow
+  prompt: GamePromptRow
+  snap: RoomSnapshot & { refresh: () => Promise<void> }
+  nudge: () => void
+}) {
+  const fb = useFeedback()
+  const [busy, setBusy] = useState(false)
+  const done = snap.submissions.some((row) => row.prompt_id === prompt.id)
+  const phase = snap.remotePhase
+  const go = async () => {
+    setBusy(true)
+    try {
+      await sendPlayerCommand(room.id, game.id, {
+        type: 'action.submit',
+        promptId: prompt.id,
+        phaseSequence: prompt.phase_sequence,
+        payload: { targets: [] },
+      })
+      nudge()
+      await snap.refresh()
+    } catch (error) {
+      fb.error(error)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const count = phase && phase.required_count > 1
+  const label =
+    phase?.kind !== 'day_discussion'
+      ? 'Tiếp tục'
+      : count
+        ? `Sẵn sàng bỏ phiếu (${phase.submitted_count}/${phase.required_count})`
+        : 'Vào bỏ phiếu'
+  return (
+    <button
+      className="btn btn-ink btn-xl btn-block"
+      disabled={busy || done}
+      onClick={() => void go()}
+    >
+      {done && count ? `Chờ người khác (${phase.submitted_count}/${phase.required_count})` : label}
+      {!done && <Icon name="right" />}
+    </button>
   )
 }
 
@@ -179,6 +257,7 @@ export function RemotePlayerGame({
   me,
   role,
   snap,
+  nudge,
   onLeave,
 }: {
   room: RoomRow
@@ -186,6 +265,7 @@ export function RemotePlayerGame({
   me: MemberRow
   role: RoleView
   snap: RoomSnapshot & { refresh: () => Promise<void> }
+  nudge: () => void
   onLeave: () => void
 }) {
   const phase = snap.remotePhase
@@ -198,6 +278,19 @@ export function RemotePlayerGame({
   const myPublic = game.public_state.players.find((player) => player.id === me.id)
   const canPublicChat =
     game.status === 'ended' || (phase?.kind === 'day_discussion' && (myPublic?.alive ?? false))
+  const narration =
+    room.owner_id && phase
+      ? narrate({
+          pub,
+          phase: phase.kind,
+          prompt: prompt
+            ? { kind: prompt.kind, min: prompt.payload.min, max: prompt.payload.max }
+            : null,
+          submitted: !!prompt && snap.submissions.some((row) => row.prompt_id === prompt.id),
+          alive: myPublic?.alive ?? true,
+          solo: room.practice,
+        })
+      : ''
 
   return (
     <main className="join play remote-game">
@@ -220,9 +313,11 @@ export function RemotePlayerGame({
           <h1 aria-live="polite">
             {!phase
               ? 'Đang đồng bộ lượt…'
-              : pub.dayStep === 'after' && phase.kind === 'vote_result'
-                ? 'Ngày đã khép lại'
-                : (PHASE_LABEL[phase.kind] ?? phase.kind)}
+              : room.owner_id && phase.kind === 'vote_result' && pub.dayStep !== 'after'
+                ? 'Đếm phiếu'
+                : pub.dayStep === 'after' && phase.kind === 'vote_result'
+                  ? 'Ngày đã khép lại'
+                  : (PHASE_LABEL[phase.kind] ?? phase.kind)}
           </h1>
           <p className="muted">
             {night ? 'Đêm' : 'Ngày'} {pub.day}
@@ -238,17 +333,27 @@ export function RemotePlayerGame({
           {myPublic?.chief && ' · Trưởng làng'}
           {myPublic?.alive && !myPublic.canVote && ' · không còn quyền bỏ phiếu'}
         </div>
-        {prompt ? (
-          <PromptCard room={room} game={game} prompt={prompt} snap={snap} />
-        ) : phase?.kind === 'night_action' ? (
+        {narration && (
+          <p className="narrator" role="status">
+            {narration}
+          </p>
+        )}
+        {prompt?.kind === 'continue' ? (
+          <ContinueCard room={room} game={game} prompt={prompt} snap={snap} nudge={nudge} />
+        ) : prompt ? (
+          <PromptCard room={room} game={game} prompt={prompt} snap={snap} nudge={nudge} />
+        ) : room.owner_id ? null : phase?.kind === 'night_action' ? (
           <div className="remote-game__waiting">
             <Icon name="lock" size={28} />
             <p>Hãy chờ trong im lặng. Nếu đến lượt, hành động bí mật sẽ xuất hiện tại đây.</p>
           </div>
         ) : null}
+        {room.practice && myPublic?.alive === false && (
+          <NewPractice name={me.name} players={pub.players.length} />
+        )}
       </div>
       <div className="play__side">
-        {prompt?.kind === 'wolf' && (
+        {prompt?.kind === 'wolf' && !room.practice && (
           <RemoteChat
             roomId={room.id}
             gameId={game.id}
@@ -257,13 +362,14 @@ export function RemotePlayerGame({
             canSend
           />
         )}
-        {phase?.kind === 'day_discussion' && (
+        {phase?.kind === 'day_discussion' && !room.practice && (
           <RemoteChat
             roomId={room.id}
             gameId={game.id}
             channel="public"
             members={snap.members}
             canSend={canPublicChat}
+            isHost={room.owner_id === me.user_id && !!room.owner_id}
           />
         )}
         {phase?.kind === 'vote_result' && game.public_state.voteResult && (

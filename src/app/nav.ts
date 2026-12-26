@@ -6,6 +6,7 @@ export type Route =
   | { name: 'home' }
   | { name: 'choose' }
   | { name: 'gmConfig' }
+  | { name: 'autoConfig' }
   | { name: 'join'; code?: string }
   | { name: 'lib' }
   | { name: 'host'; roomId: string }
@@ -44,6 +45,8 @@ export function initialRoute(): Route {
   }
   if (loginReturn.intent === 'create')
     return loginReturn.error ? { name: 'choose' } : { name: 'gmConfig' }
+  if (loginReturn.intent === 'auto')
+    return loginReturn.error ? { name: 'choose' } : { name: 'autoConfig' }
   if (loginReturn.intent) return { name: 'home' }
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Route | null

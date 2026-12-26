@@ -21,6 +21,11 @@ const ChooseScreen = lazy(() =>
 const ConfigScreen = lazy(() =>
   import('@/features/setup/ConfigScreen').then((module) => ({ default: module.ConfigScreen })),
 )
+const AutoConfigScreen = lazy(() =>
+  import('@/features/auto/AutoConfigScreen').then((module) => ({
+    default: module.AutoConfigScreen,
+  })),
+)
 const JoinScreen = lazy(() =>
   import('@/features/join/JoinScreen').then((module) => ({ default: module.JoinScreen })),
 )
@@ -96,6 +101,9 @@ function Screens() {
     case 'gmConfig':
       // Chỉ quản trò đã đăng nhập Google tạo được phòng; database cũng chặn.
       screen = account ? <ConfigScreen /> : <ChooseScreen />
+      break
+    case 'autoConfig':
+      screen = account ? <AutoConfigScreen /> : <ChooseScreen />
       break
     case 'join':
       screen = <JoinScreen initialCode={route.code} />

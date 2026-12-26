@@ -13,6 +13,9 @@ import { supabase } from '@/lib/supabase'
 import { useHideWhenAway } from '@/lib/useHideWhenAway'
 import { refreshRoom, useRoom } from '@/realtime/roomStore'
 import { ackRole, leaveRoom } from '@/services/rooms'
+import { AutoLobby } from '@/features/auto/AutoLobby'
+import { AutoResultActions, DealingScreen } from '@/features/auto/AutoResultActions'
+import { useDirector } from '@/features/auto/useDirector'
 import { RoomMessage } from '@/features/host/HostRoom'
 import { ResultView } from '@/features/result/ResultScreen'
 import { roleView } from '@/features/roles/roles'
@@ -41,6 +44,7 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
   )
 
   const { room, game, me } = snap
+  const { stalled, nudge } = useDirector(snap)
   useAtmosphere(game, { sound: room?.options.mode === 'remote', me: me?.id })
   const remoteMemberId = room?.options.mode === 'remote' && me?.status === 'active' ? me.id : null
   useEffect(() => {
@@ -80,18 +84,10 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
     return <RoomMessage title="Đang vào phòng…" sub="Đang lấy dữ liệu mới nhất." />
   if (me?.status === 'kicked')
     return (
-      <RoomMessage
-        title="Bạn đã được mời rời phòng"
-        sub="Quản trò đã xóa bạn khỏi danh sách phòng."
-      />
+      <RoomMessage title="Bạn đã được mời rời phòng" sub="Bạn không còn trong danh sách phòng." />
     )
   if (me?.status === 'closed')
-    return (
-      <RoomMessage
-        title="Phòng đã đóng"
-        sub="Quản trò đã đóng phòng. Mã phòng không còn hiệu lực."
-      />
-    )
+    return <RoomMessage title="Phòng đã đóng" sub="Mã phòng không còn hiệu lực." />
   if (me?.status === 'left')
     return (
       <RoomMessage title="Bạn đã rời phòng" sub="Nhập lại mã nếu muốn vào lại khi phòng còn mở." />
@@ -130,6 +126,8 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
   const others = snap.members.filter((m) => m.status === 'active' && m.id !== me.id)
   const myPub = pub?.players.find((p) => p.id === me.id)
   const remote = room.options.mode === 'remote'
+  const auto = !!room.owner_id
+  const owner = room.owner_id === userId
 
   const header = (meta: string) => (
     <div className="join__bar join__bar--split">
@@ -163,6 +161,7 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
       else await ackRole(game.id)
       await refreshRoom(room.id)
       setFlipped(false)
+      nudge()
     } catch (e) {
       fb.error(e)
     } finally {
@@ -176,6 +175,7 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
       <ResultView
         pub={pub}
         highlight={me.id}
+        next={auto && <AutoResultActions room={room} owner={owner} />}
         actions={
           <>
             <button className="btn btn-secondary" onClick={nav.home}>
@@ -186,13 +186,14 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
           </>
         }
       >
-        {remote && (
+        {remote && !room.practice && (
           <RemoteChat
             roomId={room.id}
             gameId={game.id}
             channel="public"
             members={snap.members}
             canSend
+            isHost={owner}
           />
         )}
         {remote && room.options.revealWolfChatAfterGame && (
@@ -206,6 +207,13 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
         )}
       </ResultView>
     )
+  } else if (auto && !sent) {
+    body =
+      room.status === 'open' ? (
+        <AutoLobby room={room} me={me} snap={snap} header={header(`${room.name} · ${room.code}`)} />
+      ) : (
+        <DealingScreen room={room} owner={owner} header={header(room.name)} />
+      )
   } else if (!sent || !role) {
     const locked = room.status === 'locked'
     body = (
@@ -272,8 +280,12 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
     body = (
       <main className="join">
         <div className="join__role-head">
-          <div className="eyebrow">Quản trò đã gửi vai</div>
-          <p className="muted">Che màn hình khỏi người bên cạnh rồi lật thẻ.</p>
+          <div className="eyebrow">{auto ? 'Vai của bạn' : 'Quản trò đã gửi vai'}</div>
+          <p className="muted">
+            {room.practice
+              ? 'Chỉ mình bạn thấy vai này.'
+              : 'Che màn hình khỏi người bên cạnh rồi lật thẻ.'}
+          </p>
         </div>
         <FlipCard
           role={role}
@@ -314,6 +326,7 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
         me={me}
         role={role}
         snap={snap}
+        nudge={nudge}
         onLeave={() => setConfirmLeave(true)}
       />
     )
@@ -323,7 +336,9 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
       !pub || pub.phase === 'setup' ? 'Sắp bắt đầu' : `${night ? 'Đêm' : 'Ngày'} ${pub.day}`
     const phaseSub =
       !pub || pub.phase === 'setup'
-        ? 'Chờ quản trò bắt đầu Đêm 1'
+        ? auto
+          ? 'Đợi mọi người xem vai xong'
+          : 'Chờ quản trò bắt đầu Đêm 1'
         : night
           ? 'Mọi người nhắm mắt. Chỉ mở khi được gọi.'
           : {
@@ -374,9 +389,9 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
 
   return (
     <Paper narrow label="Người chơi">
-      {!snap.live && (
+      {(!snap.live || stalled) && (
         <div className="offline-banner" role="status">
-          Đang kết nối lại…
+          {snap.live ? 'Đang nối lại với quản trò…' : 'Đang kết nối lại…'}
         </div>
       )}
       {body}
@@ -399,9 +414,13 @@ export function PlayerRoom({ roomId }: { roomId: string }) {
           }
         >
           <p className="dialog__body">
-            {sent
-              ? 'Ván đã bắt đầu: bạn vẫn có vai trong ván nhưng sẽ không xem được trên máy này nữa. Mất mạng tạm thời thì không cần rời phòng.'
-              : 'Tên của bạn sẽ bị xóa khỏi danh sách phòng.'}
+            {room.practice
+              ? 'Ván luyện tập sẽ kết thúc tại đây.'
+              : auto && sent
+                ? 'Bot sẽ chơi thay bạn tới hết ván, và bạn không vào lại được. Mất mạng tạm thời thì không cần rời phòng.'
+                : sent
+                  ? 'Ván đã bắt đầu: bạn vẫn có vai trong ván nhưng sẽ không xem được trên máy này nữa. Mất mạng tạm thời thì không cần rời phòng.'
+                  : 'Tên của bạn sẽ bị xóa khỏi danh sách phòng.'}
           </p>
         </Dialog>
       )}

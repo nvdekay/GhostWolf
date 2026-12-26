@@ -6,9 +6,11 @@ import { Sheet } from '@/components/overlay'
 import { Crescent, Ornament, WolfEmblem } from '@/components/ui'
 import { AccountBar } from '@/features/account/AccountBar'
 import { GoogleSheet } from '@/features/account/GoogleSheet'
+import { PracticeSheet } from '@/features/auto/PracticeSheet'
 import { loginReturn } from '@/lib/loginReturn'
 import { mySessions, recoverRoomHost, type SessionSummary } from '@/services/rooms'
 import { toAppError } from '@/services/errors'
+import { useAutoHost } from '@/services/status'
 import { HowToSheet } from './HowToSheet'
 import './home.css'
 
@@ -18,6 +20,8 @@ export function HomeScreen() {
   const [sessions, setSessions] = useState<SessionSummary[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [howto, setHowto] = useState(false)
+  const [practice, setPractice] = useState(false)
+  const autoHost = useAutoHost()
   const [recovering, setRecovering] = useState(() => loginReturn.intent === 'recover')
   const [recoveryCode, setRecoveryCode] = useState('')
   const [recoveryKey, setRecoveryKey] = useState('')
@@ -93,6 +97,15 @@ export function HomeScreen() {
               <Icon name="users" />
               Vào phòng bằng mã
             </button>
+            {autoHost && (
+              <button
+                className="btn btn-secondary btn-block home__secondary"
+                onClick={() => setPractice(true)}
+              >
+                <Icon name="play" />
+                Chơi ngay với bot
+              </button>
+            )}
             {sessions?.map((s) => (
               <button
                 key={s.room.id}
@@ -150,6 +163,7 @@ export function HomeScreen() {
           </div>
         </div>
       </main>
+      {practice && <PracticeSheet onClose={() => setPractice(false)} />}
       {howto && (
         <Sheet onClose={() => setHowto(false)} label="Cách chơi">
           <HowToSheet />
