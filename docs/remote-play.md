@@ -61,6 +61,12 @@ Khi quản trò **Khóa lượt**, `game-command` tính lựa chọn cho các bo
 - Lượt đêm chỉ có bot thì nút khóa mở sau 4–9 giây, để cả phòng không đoán được vai đó là bot.
 - Bot không chat, không vào voice và không tính vào số lượt vào phòng ở trang quản trị.
 
+## Không cần quản trò
+
+**Chơi ngay với bot** (một mình, không cần đăng nhập) và **Không cần quản trò** (phòng nhóm) để server
+tự điều hành ván. Người tạo phòng nhóm cũng là người chơi và không xem được bí mật. Thiết kế, nhịp từng
+bước và cách xử lý AFK nằm ở [bot-host.md](bot-host.md).
+
 ## Chơi thử với bot (chỉ local)
 
 Cần `npm run db:start` và `npm run functions:serve`.

@@ -46,6 +46,8 @@ Ghostwolf là web app hỗ trợ quản trò và người chơi Ma Sói ở hai 
   Thằng ngốc, Sói trắng, Kẻ chán đời, Người thổi sáo, Trưởng làng; phòng 4–30 người.
 - 🌙 **Engine luật dùng chung** — thứ tự gọi đêm, hiệu ứng chờ, bỏ phiếu, hòa và điều kiện thắng
   được kiểm tra trên server theo [luật v2](docs/ruleset.md).
+- 🤖 **Không cần quản trò** — server điều hành ván: chơi một mình với bot không cần đăng nhập, hoặc cả
+  nhóm cùng chơi và bot lấp chỗ trống.
 - 💬 **Chat chữ và voice** — voice WebRTC P2P, bật/tắt mic, kênh riêng của Bầy Sói đúng phase.
 - 🔒 **Giữ bí mật vai** — người chơi chỉ đọc vai của chính mình; trạng thái bí mật nằm riêng phía
   server.
@@ -211,6 +213,13 @@ supabase functions deploy voice-ice --use-api --no-verify-jwt
 supabase config push --project-ref ztyefvgplgafhfukmkxh   # chạy không --yes trước để xem diff
 ```
 
+Quản trò tự động tắt sẵn trên production. Bật (hoặc tắt khẩn cấp) trong SQL Editor; ván đang chơi vẫn
+chạy tới hết:
+
+```sql
+update public.app_status set auto_host_enabled = true;
+```
+
 Production TURN dùng `CLOUDFLARE_TURN_KEY_ID` và `CLOUDFLARE_TURN_API_TOKEN` trong Supabase secrets.
 
 > [!IMPORTANT]
@@ -261,6 +270,7 @@ và không trả vai, kênh sói hay lựa chọn ban đêm.
 | --------------------------------------------------- | --------------------------------------------------- |
 | [Luật game](docs/ruleset.md)                        | Bộ luật v2 — đọc trước khi đổi hành vi game         |
 | [Hướng dẫn chơi từ xa](docs/remote-play.md)         | Luồng chơi từ xa, quyết định thiết kế, việc còn lại |
+| [Quản trò tự động](docs/bot-host.md)                | Thiết kế ván không cần người làm quản trò           |
 | [Vận hành production](docs/production-hardening.md) | Bảo mật, monitoring, cleanup và rollback production |
 | [Hướng dẫn đóng góp](AGENTS.md)                     | Cấu trúc repo, quy ước code, kiểm thử và commit     |
 
