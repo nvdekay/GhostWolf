@@ -37,6 +37,18 @@ export async function hostRecoveryKey(roomId: string) {
   return recoveryKey
 }
 
+/** Phòng có quản trò tự động; người tạo cũng có một ghế. */
+export const createAutoRoom = (name: string, playerName: string, options: Partial<RoomOptions>) =>
+  call<RoomRow>('create_auto_room', {
+    p_name: name,
+    p_player_name: playerName,
+    p_options: options,
+  })
+export const fillBots = (roomId: string, players: number) =>
+  call<void>('owner_fill_bots', { p_room: roomId, p_players: players })
+export const ownerKick = (memberId: string) => call<void>('owner_kick', { p_member: memberId })
+export const ownerClose = (roomId: string) => call<void>('owner_close', { p_room: roomId })
+
 export async function findRoom(code: string) {
   const rows = await call<
     { id: string; name: string; status: RoomStatus; is_host: boolean; member_id: string | null }[]

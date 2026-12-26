@@ -3,7 +3,15 @@
  * - Mỗi ván có một hàng đợi: lệnh chạy tuần tự với revision mới nhất (không tự ghi đè nhau).
  * - commandId sinh một lần cho mỗi thao tác; retry khi lỗi mạng dùng lại id → server không xử lý trùng.
  */
-import type { CommandRequest, CommandResponse, GameCommand, RoomCommand } from '@shared/commands.ts'
+import type {
+  AdvanceResponse,
+  AutoStartResponse,
+  CommandRequest,
+  CommandResponse,
+  GameCommand,
+  OwnerCommand,
+  RoomCommand,
+} from '@shared/commands.ts'
 import { sameHostUrl, supabase } from '@/lib/supabase'
 import { uuid } from '@/lib/uuid'
 import { AppError, networkError } from './errors'
@@ -19,7 +27,7 @@ export function noteRevision(gameId: string, revision: number) {
 /** Thời hạn mỗi lần gửi lệnh. Hết hạn thì gửi lại cùng commandId (server chống xử lý trùng). */
 export const COMMAND_TIMEOUT_MS = 15_000
 
-async function post(body: CommandRequest): Promise<CommandResponse> {
+async function post<T = CommandResponse>(body: CommandRequest, retries = 2): Promise<T> {
   const { data: s } = await supabase.auth.getSession()
   const token = s.session?.access_token
   if (!token) throw new AppError('AUTH_REQUIRED', 'Phiên đăng nhập đã hết. Tải lại trang.')
@@ -44,14 +52,14 @@ async function post(body: CommandRequest): Promise<CommandResponse> {
       })
     } catch {
       clearTimeout(timer)
-      if (attempt < 2) {
+      if (attempt < retries) {
         await new Promise((r) => setTimeout(r, 600 * (attempt + 1)))
         continue
       }
       throw networkError()
     }
     clearTimeout(timer)
-    const json = (await res.json().catch(() => ({}))) as CommandResponse & {
+    const json = (await res.json().catch(() => ({}))) as T & {
       error?: { code: string; message: string }
     }
     if (!res.ok)
@@ -94,3 +102,13 @@ export async function sendRoomCommand(
   noteRevision(res.gameId, res.revision)
   return res
 }
+
+/** Hỏi server đã tới lúc chuyển bước chưa. Không tự thử lại: `useDirector` lo nhịp gọi. */
+export const advanceGame = (gameId: string, sequence: number) =>
+  post<AdvanceResponse>({ scope: 'advance', gameId, commandId: uuid(), sequence }, 0)
+
+export const startPractice = (name: string, players: number) =>
+  post<AutoStartResponse>({ scope: 'practice', commandId: uuid(), name, players })
+
+export const sendOwnerCommand = (roomId: string, command: OwnerCommand) =>
+  post<AutoStartResponse>({ scope: 'owner', roomId, commandId: uuid(), command })

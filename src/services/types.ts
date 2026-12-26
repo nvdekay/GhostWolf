@@ -8,7 +8,11 @@ export interface RoomRow {
   id: string
   code: string
   name: string
-  host_id: string
+  /** null: phòng có quản trò tự động. */
+  host_id: string | null
+  /** Chủ phòng của phòng có quản trò tự động: là người chơi, không xem được bí mật. */
+  owner_id: string | null
+  practice: boolean
   status: RoomStatus
   options: RoomOptions
   current_game_id: string | null
