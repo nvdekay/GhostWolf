@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '@/components/Icon'
-import { appStatus, type AppStatus } from '@/services/status'
+import { loadAppStatus, useAppStatus } from '@/services/status'
 
 const DISMISSED = 'gw.notice'
 const REFRESH_MS = 60_000
@@ -15,19 +15,17 @@ const stored = () => {
 
 /** Hỏi lại mỗi phút khi trang đang mở, và ngay khi người dùng quay lại trang. */
 export function StatusBanner() {
-  const [status, setStatus] = useState<AppStatus | null>(null)
+  const status = useAppStatus()
   const [dismissed, setDismissed] = useState(stored)
 
   useEffect(() => {
-    let alive = true
     const load = () => {
-      if (!document.hidden) void appStatus().then((s) => alive && s && setStatus(s))
+      if (!document.hidden) void loadAppStatus()
     }
     load()
     const timer = setInterval(load, REFRESH_MS)
     document.addEventListener('visibilitychange', load)
     return () => {
-      alive = false
       clearInterval(timer)
       document.removeEventListener('visibilitychange', load)
     }
