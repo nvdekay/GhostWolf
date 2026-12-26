@@ -2,7 +2,7 @@
  * Hợp đồng giữa máy quản trò và Edge Function `game-command`.
  * Dùng chung cho cả client (src/services) và server.
  */
-import { MAX_PLAYERS, MAX_ROLE_KINDS, type Command } from './engine/index.ts'
+import { MAX_PLAYERS, MAX_ROLE_KINDS, type Command, type Counts } from './engine/index.ts'
 
 export type RoomCommand = { type: 'game.ensure' } | { type: 'game.replay' }
 
@@ -22,6 +22,28 @@ export type CommandRequest =
       expectedRevision: number
       command: GameCommand
     }
+  /** Phòng có quản trò tự động: máy bất kỳ hỏi "tới lúc chuyển bước chưa". */
+  | { scope: 'advance'; gameId: string; commandId: string; sequence: number }
+  /** Ván luyện tập: tạo phòng, thêm bot, chia và gửi vai trong một lần gọi. */
+  | { scope: 'practice'; commandId: string; name: string; players: number }
+  /** Chủ phòng của phòng có quản trò tự động. */
+  | { scope: 'owner'; roomId: string; commandId: string; command: OwnerCommand }
+
+export type OwnerCommand = { type: 'auto.start'; counts?: Counts } | { type: 'auto.replay' }
+
+export interface AdvanceResponse {
+  /** `stale`: máy gọi đang giữ phase cũ, cần tải lại. */
+  result: 'advanced' | 'wait' | 'stale'
+  sequence: number
+  retryMs: number
+  /** Giờ server (ms) để đồng hồ trên máy không lệch. */
+  now: number
+}
+
+export interface AutoStartResponse {
+  roomId: string
+  gameId: string
+}
 
 export interface CommandResponse {
   gameId: string
@@ -98,6 +120,16 @@ const isCountMap = (x: unknown, maxKeys: number) =>
     ([k, v]) =>
       isStr(k) && Number.isInteger(v) && (v as number) >= 0 && (v as number) <= MAX_PLAYERS,
   )
+
+export function parseOwnerCommand(x: unknown): OwnerCommand | null {
+  const c = x as Record<string, unknown> | null
+  if (c?.type === 'auto.replay') return { type: 'auto.replay' }
+  if (c?.type !== 'auto.start') return null
+  if (c.counts === undefined) return { type: 'auto.start' }
+  return isCountMap(c.counts, MAX_ROLE_KINDS)
+    ? { type: 'auto.start', counts: c.counts as Counts }
+    : null
+}
 
 /** Kiểm tra hình dạng lệnh trước khi đưa vào engine (engine kiểm tra nghiệp vụ). */
 export function parseGameCommand(x: unknown): GameCommand | null {

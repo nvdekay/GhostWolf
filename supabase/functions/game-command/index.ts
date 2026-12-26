@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import {
   COMMAND_LABELS,
   parseGameCommand,
+  parseOwnerCommand,
   type CommandErrorBody,
   type CommandRequest,
   type CommandResponse,
@@ -15,9 +16,7 @@ import {
   privatePrune,
   remoteProjection,
   type RemoteSubmission,
-  type RoomOptions,
 } from '../_shared/remote.ts'
-import { botSubmissions, type BotKnowledge, type BotPrompt } from '../_shared/bots.ts'
 import {
   applyCommand,
   assignmentRows,
@@ -28,8 +27,18 @@ import {
   suggestCounts,
   type GameState,
   type RoleDef,
-  type SeatInput,
 } from '../_shared/engine/index.ts'
+import { advance, ownerCommand, startPractice } from './auto.ts'
+import {
+  botAnswers,
+  createGameRow,
+  HttpError,
+  loadSeats,
+  must,
+  UUID,
+  type PromptRow,
+  type RoomRow,
+} from './shared.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -55,6 +64,8 @@ interface RequestLog {
   ms?: number
   /** Chỉ cho lỗi 5xx: thông báo DB / tên lỗi, đã cắt ngắn. */
   detail?: string
+  /** Máy hỏi mà chưa tới lúc: xảy ra liên tục trong ván, không ghi. */
+  quiet?: boolean
 }
 const logLine = (level: 'info' | 'warn' | 'error', entry: RequestLog) =>
   console[level](JSON.stringify({ level, fn: 'game-command', ...entry }))
@@ -67,37 +78,6 @@ const json = (status: number, body: unknown) =>
 
 const fail = (status: number, code: string, message: string) =>
   json(status, { error: { code, message } })
-
-class HttpError extends Error {
-  status: number
-  code: string
-  constructor(status: number, code: string, message: string) {
-    super(message)
-    this.status = status
-    this.code = code
-  }
-}
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-interface RoomRow {
-  id: string
-  name: string
-  host_id: string
-  status: 'open' | 'locked' | 'closed'
-  options: RoomOptions
-  current_game_id: string | null
-}
-
-async function must<T>(
-  p: PromiseLike<{ data: T | null; error: { message: string } | null }>,
-  what: string,
-): Promise<T> {
-  const { data, error } = await p
-  if (error) throw new HttpError(500, 'DB_ERROR', `${what}: ${error.message}`)
-  if (data === null) throw new HttpError(404, 'NOT_FOUND', what)
-  return data
-}
 
 async function loadRoom(db: SupabaseClient, roomId: string, userId: string): Promise<RoomRow> {
   const room = await must<RoomRow>(
@@ -112,19 +92,6 @@ async function loadRoom(db: SupabaseClient, roomId: string, userId: string): Pro
     throw new HttpError(403, 'NOT_HOST', 'Chỉ quản trò của phòng mới làm được việc này.')
   if (room.status === 'closed') throw new HttpError(409, 'ROOM_CLOSED', 'Phòng đã đóng.')
   return room
-}
-
-async function loadSeats(db: SupabaseClient, roomId: string): Promise<SeatInput[]> {
-  const rows = await must<{ id: string; name: string; seat: number; device: boolean }[]>(
-    db
-      .from('room_members')
-      .select('id,name,seat,device')
-      .eq('room_id', roomId)
-      .eq('status', 'active')
-      .order('seat'),
-    'Không đọc được danh sách người chơi',
-  )
-  return rows
 }
 
 async function loadCustomRoles(db: SupabaseClient, ownerId: string): Promise<RoleDef[]> {
@@ -149,17 +116,7 @@ async function loadCustomRoles(db: SupabaseClient, ownerId: string): Promise<Rol
   }))
 }
 
-interface PromptRow {
-  id: string
-  member_id: string
-  kind: string
-  payload: BotPrompt['payload']
-}
-
-/**
- * Lựa chọn của bot cho các prompt chưa ai trả lời; còn người thật chưa gửi thì từ chối.
- * Bot chỉ được đưa prompt và Sổ riêng của chính nó.
- */
+/** Lượt của bot khi quản trò khóa; còn người thật chưa gửi thì từ chối. */
 async function answerForBots(
   db: SupabaseClient,
   gameId: string,
@@ -177,36 +134,7 @@ async function answerForBots(
       'WAITING_ACTORS',
       'Còn người chưa gửi. Hãy chờ hoặc ghi nhận bỏ lượt hộ trước khi khóa.',
     )
-  const knowledge = await must<
-    { member_id: string; kind: string; payload: BotKnowledge['payload'] }[]
-  >(
-    db
-      .from('private_knowledge')
-      .select('member_id,kind,payload')
-      .eq('game_id', gameId)
-      .in('member_id', memberIds),
-    'Không đọc được Sổ riêng của bot',
-  )
-  return botSubmissions(
-    missing.map((row) => ({ memberId: row.member_id, kind: row.kind, payload: row.payload })),
-    submitted,
-    knowledge.map((row) => ({ memberId: row.member_id, kind: row.kind, payload: row.payload })),
-    cryptoRandomInt,
-  )
-}
-
-async function createGameRow(
-  db: SupabaseClient,
-  roomId: string,
-  state: GameState,
-): Promise<string> {
-  const { data, error } = await db.rpc('create_game', {
-    p_room: roomId,
-    p_state: state,
-    p_public: publicView(state),
-  })
-  if (error) throw new HttpError(500, 'DB_ERROR', error.message)
-  return data as string
+  return botAnswers(db, gameId, missing, submitted)
 }
 
 async function roomCommand(
@@ -466,7 +394,7 @@ export async function handleGameCommand(req: Request): Promise<Response> {
         .json()
         .catch(() => null)) as CommandErrorBody | null
     )?.error.code
-  logLine(res.status >= 500 ? 'error' : res.ok ? 'info' : 'warn', entry)
+  if (!entry.quiet) logLine(res.status >= 500 ? 'error' : res.ok ? 'info' : 'warn', entry)
   res.headers.set('x-request-id', entry.requestId)
   return res
 }
@@ -495,10 +423,10 @@ async function handle(req: Request, entry: RequestLog): Promise<Response> {
     // Chỉ định danh: không ghi thân lệnh (vai, mục tiêu, phiếu).
     if (body) {
       entry.scope = String(body.scope).slice(0, 16)
-      entry.command = String(body.command?.type).slice(0, 32)
+      if ('command' in body) entry.command = String(body.command?.type).slice(0, 32)
       if (UUID.test(body.commandId ?? '')) entry.commandId = body.commandId
-      if (body.scope === 'room' && UUID.test(body.roomId)) entry.roomId = body.roomId
-      if (body.scope === 'game' && UUID.test(body.gameId)) entry.gameId = body.gameId
+      if ('roomId' in body && UUID.test(body.roomId)) entry.roomId = body.roomId
+      if ('gameId' in body && UUID.test(body.gameId)) entry.gameId = body.gameId
     }
     if (!body || !UUID.test(body.commandId ?? ''))
       return fail(400, 'BAD_REQUEST', 'Thiếu commandId.')
@@ -519,6 +447,27 @@ async function handle(req: Request, entry: RequestLog): Promise<Response> {
       Number.isInteger(body.expectedRevision)
     ) {
       return json(200, await gameCommand(db, userData.user.id, body))
+    }
+    if (
+      body.scope === 'advance' &&
+      UUID.test(body.gameId) &&
+      Number.isInteger(body.sequence) &&
+      body.sequence >= 0
+    ) {
+      const res = await advance(db, userData.user.id, body)
+      entry.quiet = res.result !== 'advanced'
+      return json(200, res)
+    }
+    if (
+      body.scope === 'practice' &&
+      typeof body.name === 'string' &&
+      body.name.length <= 200 &&
+      Number.isInteger(body.players)
+    )
+      return json(200, await startPractice(db, userData.user.id, body))
+    if (body.scope === 'owner' && UUID.test(body.roomId)) {
+      const command = parseOwnerCommand(body.command)
+      if (command) return json(200, await ownerCommand(db, userData.user.id, body.roomId, command))
     }
     return fail(400, 'BAD_REQUEST', 'Yêu cầu không hợp lệ.')
   } catch (e) {
